@@ -1,68 +1,58 @@
-# Agentic AI SDLC Automation for .NET 8 Web API (with n8n)
+# Agentic AI SDLC Automation for .NET 8 Web API
 
-![Build](https://shields.io)
+![Build](https://github.com)
 ![.NET](https://shields.io)
 ![Orchestrator](https://shields.io)
 ![License](https://shields.io)
 
-An end-to-end **Agentic AI Software Development Lifecycle (SDLC)** prototype built on **n8n** targeting **.NET 8 Web API** projects. This system orchestrates specialized AI agents to transform Gherkin `.feature` files into approved Jira stories, generate C# application code and xUnit tests, verify `dotnet build` and `dotnet test` execution, and push tested feature branches for GitHub Actions CI.
+This prototype provides an automated, end-to-end **Agentic AI Software Development Lifecycle (SDLC)** powered by **n8n** and **.NET 8 Web API** to convert Gherkin `.feature` files into Jira stories, generate C# code and xUnit tests, verify builds, and push tested branches to GitHub.
 
-If you find this project useful, please give it a star. Thanks! ⭐
-
----
+For full workflow breakdowns and architecture diagrams, explore `/docs` or review the sections below. ⭐
 
 ## Getting started
 
 ### Prerequisites
 
-Before importing and running the workflows, ensure you have:
-* **.NET 8.0 SDK** installed in the runner environment executing the QA Agent's test runner (`dotnet --version` should output `8.0.x`).
-* **n8n** instance (Self-hosted via Docker with the .NET 8 SDK available, or n8n Cloud connected to a self-hosted build runner).
-* **LLM API Credentials** configured in n8n (OpenAI, Azure OpenAI, or GitHub Models).
-* **Jira Cloud** account with an API Token and Webhook permissions (`issue_updated` events).
-* **GitHub Personal Access Token (PAT)** with `repo` and `workflow` scopes.
-* **Email / SMTP Credentials** (Gmail, Outlook, or SMTP) for the human approval step.
+* **.NET 8.0 SDK** or later (`dotnet --version` output `8.0.x`)
+* **n8n** (Self-hosted via Docker with .NET 8 SDK or n8n Cloud connected to a build runner)
+* **Jira Cloud** account with API Token and Webhook permissions (`issue_updated`)
+* **GitHub** Personal Access Token (PAT) with `repo` and `workflow` scopes
+* **LLM API Credentials** (OpenAI, Azure OpenAI, GitHub Models) and **SMTP** for approvals
 
-### Setup & Installation
+### Clone and verify the .NET 8 solution
 
-1. **Clone the Repository**
-   ```bash
-   git clone https://github.com
-   cd agentic-sdlc-poc
-   ```
+```bash
+git clone https://github.com
+cd agentic-sdlc-poc
+dotnet test ./src/YourSolution.sln
+```
 
-2. **Verify Local .NET 8 Environment**
-   Ensure the environment executing the QA Agent's test runner compiles and passes tests cleanly:
-   ```bash
-   dotnet --version # Should output 8.0.x
-   dotnet restore ./src/YourSolution.sln
-   dotnet build ./src/YourSolution.sln --configuration Release
-   dotnet test ./src/YourSolution.sln --configuration Release
-   ```
+### Import and configure n8n workflows
 
-3. **Import Workflows into n8n**
-   * Open your n8n dashboard and navigate to **Workflows > Import from File**.
-   * Import `workflows/01-spec-and-jira-creation.json` and `workflows/02-dotnet-dev-qa-git-agents.json`.
+Import workflow definitions from `/workflows` into n8n (**Workflows > Import from File**) and configure:
 
-4. **Configure Credentials & Environment Variables**
-   Map your Jira, GitHub, Email, and LLM credentials inside the respective n8n nodes, and set the workflow configuration parameters:
+| Option | Values | Default |
+| :--- | :--- | :--- |
+| `GITHUB_OWNER` | GitHub username or organization | `thakwanigovindsdlc` |
+| `GITHUB_REPO` | Target GitHub repository name | `agentic-sdlc-poc` |
+| `BASE_BRANCH` | `main`, `develop` | `main` |
+| `DOTNET_SLN_PATH` | Relative path to target `.sln` file | `./src/YourSolution.sln` |
+| `JIRA_PROJECT_KEY` | Target Jira project key | `PROJ` |
 
-   | Variable | Description | Example |
-   | :--- | :--- | :--- |
-   | `GITHUB_OWNER` | GitHub username or organization | `thakwanigovindsdlc` |
-   | `GITHUB_REPO` | Target GitHub repository name | `agentic-sdlc-poc` |
-   | `BASE_BRANCH` | Base branch for feature branches | `main` |
-   | `DOTNET_SLN_PATH` | Relative path to the `.sln` file | `./src/YourSolution.sln` |
-   | `JIRA_PROJECT_KEY` | Target Jira project key | `PROJ` |
+**Workflows:**
+* 📋 **Phase 1 — Specification & Governance** (`workflows/01-spec-and-jira-creation.json`): Converts Gherkin `.feature` files to .NET 8 specs, sends approval emails, and creates Jira Stories.
+* ⚙️ **Phase 2 — Autonomous Dev, QA & Git Delivery** (`workflows/02-dotnet-dev-qa-git-agents.json`): Triggered via Jira webhook when a story moves to `In Progress`; generates code/tests, runs `dotnet build`/`dotnet test`, and pushes `feature/*` branches.
 
-5. **Activate Webhooks**
-   * Copy the production webhook URL from the Phase 2 Jira Trigger node and register it in **Jira Settings > System > WebHooks** filtered to your target project (`issue_updated`).
+### Run the workflow
 
----
+1. Trigger or upload a `.feature` file in **Phase 1**.
+2. Review the API contract via email and click **Approve** to generate the Jira Story.
+3. Move the Jira Story to **In Progress** to trigger **Phase 2**.
+4. Verify the passing `dotnet build`/`dotnet test` execution and the pushed `feature/PROJ-*` branch on GitHub.
 
-## System Architecture Diagram
+## Architecture overview
 
-The diagram below illustrates how **n8n** acts as the central orchestration plane connecting the AI agents, human approval gates, Jira backlog, local/sandboxed .NET 8 SDK runner, and GitHub CI/CD.
+**n8n** orchestrates AI agents, human approval gates, Jira, local .NET 8 SDK runners, and GitHub CI/CD.
 
 ```mermaid
 flowchart TB
@@ -106,11 +96,7 @@ flowchart TB
     GitAgent -->|"Create Branch & Push"| GitHub
 ```
 
----
-
-## End-to-End Execution Flow Diagram
-
-This sequence diagram details the step-by-step chronological handoff across **Phase 1 (Specification & Governance)** and **Phase 2 (Autonomous Code, Test & Delivery)**.
+### Execution flow
 
 ```mermaid
 sequenceDiagram
@@ -148,62 +134,41 @@ sequenceDiagram
     end
 ```
 
----
-
-## Workflow Breakdown
-
-### Phase 1: Requirement Analysis & Governance
-1. **Gherkin Ingestion:** Accepts `.feature` files or raw Gherkin scenarios (`Given/When/Then`).
-2. **Specification Generation:** The **Spec Agent** expands Gherkin acceptance criteria into detailed functional and API specifications (endpoints, request/response DTO contracts, status codes, and edge cases).
-3. **Human-in-the-Loop Approval:** Dispatches an approval email containing the generated specifications. The n8n workflow pauses execution (`Wait` / Webhook approval node) until explicit sign-off is received.
-4. **Backlog Creation:** Upon approval, automatically creates a structured **Jira Story** populated with the approved API specifications and original Gherkin criteria.
-
-### Phase 2: Autonomous .NET 8 Development, Verification & Delivery
-5. **Jira Status Trigger:** Listens via webhook for a developer transitioning the Jira Story to **`In Progress`**.
-6. **Dev Agent (Code Generation):** Reads the Jira ticket context and generates clean, idiomatic C# code for **.NET 8 Web API** (Controllers/Minimal APIs, Services, Interfaces, and DTOs).
-7. **QA Agent (xUnit Generation & Test Runner):** Analyzes the generated C# code and acceptance criteria to write **xUnit** unit tests, then runs `dotnet build` and `dotnet test` in a sandboxed execution environment.
-8. **Quality Gate:** Evaluates the CLI exit code and test runner output. Execution only proceeds if the solution compiles cleanly and all unit tests pass (**Green**).
-9. **Git Agent (SCM & CI):** Creates a new feature branch (e.g., `feature/PROJ-123-endpoint-name`), commits and pushes the `.cs` implementation and test files to GitHub, and triggers the `.NET` GitHub Actions CI workflow.
-
----
-
 ## Technologies
 
 * **ASP.NET Core 8** (Web API, C# 12)
 * **xUnit** (Automated Unit Testing)
-* **n8n** (Workflow, Webhook, Wait & AI Agent Orchestration)
-* **Jira Cloud REST API** (Backlog & Status Lifecycle Management)
-* **GitHub & GitHub Actions** (Source Control & Continuous Integration)
-* **OpenAI / Azure OpenAI / GitHub Models** (Configurable LLM Providers)
-* **SMTP / Gmail / Outlook** (Human-in-the-Loop Approval Notifications)
+* **n8n** (Multi-Agent Workflow & Orchestration)
+* **Jira Cloud REST API** (Backlog & Lifecycle Webhooks)
+* **GitHub & GitHub Actions** (Source Control & CI Pipeline)
+* **OpenAI / Azure OpenAI / GitHub Models** (LLM Providers)
+* **SMTP / Gmail / Outlook** (Approval Notifications)
 
----
-
-## Repository Structure
+## Repository structure
 
 ```text
-├── .github/
-│   └── workflows/
-│       └── dotnet-ci.yml           # GitHub Actions CI pipeline (`dotnet build` & `dotnet test`)
-├── docs/
-│   └── decisions/                  # Architecture Decision Records (ADRs)
-├── examples/
-│   └── order-discount.feature      # Sample Gherkin .feature file for testing
-├── prompts/
-│   ├── 01-spec-agent.md            # System prompt for Gherkin -> API Specs
-│   ├── 02-dotnet-dev-agent.md      # System prompt for .NET 8 Web API code generation
-│   └── 03-xunit-qa-agent.md        # System prompt for xUnit test suite generation
-├── src/
-│   ├── YourProject.Api/            # Target .NET 8 Web API project
-│   └── YourProject.UnitTests/      # Target xUnit test project
-├── workflows/
-│   ├── 01-spec-and-jira-creation.json
-│   └── 02-dotnet-dev-qa-git-agents.json
+├── .github/workflows/dotnet-ci.yml # GitHub Actions CI pipeline
+├── docs/decisions/                 # Architecture Decision Records (ADRs)
+├── examples/order-discount.feature # Sample Gherkin feature file
+├── prompts/                        # System prompts for Spec, Dev, and QA agents
+├── src/                            # Target .NET 8 API & xUnit test projects
+├── workflows/                      # n8n workflow definitions
 └── README.md
 ```
 
----
+## Architectural decisions
 
-## Architectural Decisions & Roadmap
+* **Human-in-the-Loop Governance:** Email sign-off required prior to Jira backlog creation.
+* **Event-Driven Jira Handshake:** Agents trigger only when a story moves to `In Progress`.
+* **Green-Build Quality Gate:** Code pushes to GitHub only after passing `dotnet build` and `dotnet test`.
 
-### Key Architectural Decisions
+## Learn more & support
+
+* 📖 [n8n AI Agent Workflows](https://n8n.io)
+* 📖 [ASP.NET Core 8 Web API](https://microsoft.com)
+
+For enhancements or issues, please raise an issue in the repository.
+
+## License
+
+MIT License.
