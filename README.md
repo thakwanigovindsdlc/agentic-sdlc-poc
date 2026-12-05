@@ -1,13 +1,37 @@
 # Agentic AI SDLC Automation for .NET 8 Web API
 
-![Build](https://github.com)
-![.NET](https://shields.io)
-![Orchestrator](https://shields.io)
-![License](https://shields.io)
+## Introduction
 
-This prototype provides an automated, end-to-end **Agentic AI Software Development Lifecycle (SDLC)** powered by **n8n** and **.NET 8 Web API** to convert Gherkin `.feature` files into Jira stories, generate C# code and xUnit tests, verify builds, and push tested branches to GitHub.
+This Proof of Concept (POC) demonstrates how **Agentic AI** can automate the end-to-end **Software Development Lifecycle (SDLC)** for **.NET 8 Web API** projects using **n8n** as the central orchestration engine.
 
-For full workflow breakdowns and architecture diagrams, explore `/docs` or review the sections below. ⭐
+Rather than relying on isolated, copy-paste AI prompts, this prototype connects specialized AI agents directly into real engineering tools—taking a plain-English **Gherkin `.feature` file** all the way to tested, CI-verified C# code in GitHub with **human-in-the-loop governance** at critical checkpoints:
+
+## Traditional SDLC
+
+> **⚡ Traditional Day-to-Day SDLC at a Glance**
+>
+> | SDLC Stage | The Bottleneck |
+> | :--- | :--- |
+> | **Requirements & Backlog Refinement**<br>*(BA / Product Owner)* | Translating business scenarios into API specs, chasing stakeholder sign-off, and logging Jira tickets delays sprint readiness. |
+> | **Development & Unit Testing**<br>*(Software Engineer / QA)* | Writing repetitive API boilerplate and unit tests consumes valuable sprint capacity on every ticket pickup. |
+> | **Version Control & CI**<br>*(DevOps / Git)* | Unverified commits and broken builds stall pipelines and waste team bandwidth. |
+>
+> *In a traditional SDLC, every stage relies on manual handoffs across multiple stakeholders—Product Owners, Developers, QA Engineers, and DevOps—consuming significant time, coordination, and engineering resources before a single feature reaches production. This POC streamlines those handoffs by pairing human decision-makers with autonomous AI agents*
+
+## Agentic SDLC
+
+> **⚡ The SDLC Transformation at a Glance**
+>
+> | Traditional Day-to-Day SDLC | Agentic AI Transformation |
+> | :--- | :--- |
+> | **BA / PO** manually writes specs & Jira tickets | 🤖 **Spec Agent** drafts .NET 8 contracts & logs Jira Stories after human sign-off |
+> | **Developer** writes boilerplate APIs & DTOs | 🤖 **Dev Agent** implements C# Controllers, Services & DTOs on ticket pickup |
+> | **QA Engineer** writes & runs unit tests | 🤖 **QA Agent** authors xUnit tests & gates execution on `dotnet test` |
+> | **DevOps / Git** branches, pushes & triggers CI | 🤖 **Git Agent** cuts `feature/*` branches & triggers GitHub Actions on green builds |
+>
+> *Every traditional handoff in the software lifecycle is reimagined as an autonomous, event-driven AI agent—keeping humans in control of decisions while agents handle the heavy lifting.*
+
+If you find this project useful, please give it a star. Thanks! ⭐
 
 ## Getting started
 
