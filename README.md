@@ -151,11 +151,12 @@ Import workflow definitions from `/workflows` into n8n (**Workflows > Import fro
 
 | Option | Values | Default |
 | :--- | :--- | :--- |
-| `GITHUB_OWNER` | GitHub username or organization | `thakwanigovindsdlc` |
-| `GITHUB_REPO` | Target GitHub repository name | `agentic-sdlc-poc` |
+| `GITHUB_OWNER` | GitHub username or organization | `<your-github-username>` |
+| `GITHUB_REPO` | Target GitHub repository name | `<your-repo-name>` |
 | `BASE_BRANCH` | `main`, `develop` | `main` |
-| `DOTNET_SLN_PATH` | Relative path to target `.sln` file | `./src/YourSolution.sln` |
-| `JIRA_PROJECT_KEY` | Target Jira project key | `PROJ` |
+| `DOTNET_SLN_PATH` | Relative path to target `.sln` file | `./src/<YourSolution>.sln` |
+| `JIRA_PROJECT_KEY` | Target Jira project key | `<PROJECT_KEY>` |
+
 
 **Workflows:**
 * 📋 **Phase 1 — Specification & Governance** (`workflows/01-spec-and-jira-creation.json`): Converts Gherkin `.feature` files to .NET 8 specs, sends approval emails, and creates Jira Stories.
