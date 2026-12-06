@@ -167,7 +167,6 @@ flowchart TD
     F -->|Clicks Approve ✅| G[📋 Create Jira User Story]
     G --> H[🏷️ Attach Story Points, Labels & Gherkin Block]
     H --> I[✅ Notify Confirmation / Ready for Sprint]
-    F -->|Clicks Reject ❌| J[🛑 Stop Execution & Log Rejection]
 ```
 
 ---
@@ -189,10 +188,7 @@ flowchart TD
 4. **Stakeholder Approval Email (`SMTP` / `Gmail` / `Outlook` Node):**
    * Sends a formatted email to the Product Owner or Tech Lead displaying the proposed Jira Summary, Story Points, API Acceptance Criteria, and two action links (`Approve` and `Reject`) powered by `$execution.resumeUrl`.
 5. **Human-in-the-Loop Gate (`Wait` Node):**
-   * Pauses the n8n execution (`On Webhook Call`) until the human reviewer clicks **Approve** or **Reject** in their email client—preventing unverified AI-generated tickets from cluttering the Jira board.
-6. **Decision Router (`IF` Node):**
-   * **Approved (`decision === 'approve'`):** Proceeds to create the ticket in Jira.
-   * **Rejected (`decision === 'reject'`):** Terminates the workflow cleanly without modifying Jira.
+   * Pauses the n8n execution (`On Webhook Call`) until the human reviewer clicks **Approve** in their email client—preventing unverified AI-generated tickets from cluttering the Jira board.
 7. **Create Jira User Story (`Jira` Node):**
    * Automatically creates the **Story** in Jira Cloud using the parsed `summary`, `description`, `storyPoints`, and `labels`.
    * Once a developer moves this ticket to **In Progress**, it automatically triggers **Workflow 2**.
@@ -201,38 +197,54 @@ flowchart TD
 
 This workflow automates code generation, unit testing, build verification, and pull request creation whenever a developer moves a Jira Story to **In Progress**.
 
+# ⚙️ Workflow 2: Autonomous .NET 10 Dev, QA & Git Delivery
+
+This workflow automates C# code generation, xUnit test authoring, branch creation, file commits, and Pull Request creation whenever a developer moves a Jira Story to **In Progress**.
+
+---
+
 ## 📊 Workflow 2 Execution Diagram
 
 ```mermaid
 flowchart TD
-    A[🪝 Jira Webhook: Status = In Progress] --> B[📦 Loop State: attempt = 0]
-    B --> C[🤖 Dev Agent: Generate .NET 10 Controller]
-    C --> D[🧪 QA Agent: Generate xUnit Tests]
-    D --> E[📤 Push to GitHub: ai-sandbox/PROJ-KEY]
-    E --> F[⏸️ Wait Node: On Webhook Call]
-    F -.->|Triggers CI| G[⚙️ GitHub Actions: dotnet build & test]
-    G -.->|POST logs & status| F
-    F --> H{🚦 Build & Test Passed?}
-    H -->|Yes ✅| I[🔀 Create Pull Request to main]
-    I --> J[📋 Update Jira Status to In Review]
-    H -->|No ❌| K{🔄 attempt < 3?}
-    K -->|Yes| L[🩹 Increment attempt & Attach Error Logs]
-    L --> B
-    K -->|No| M[💬 Post Failure Logs on Jira for Human Review]
+    A[🪝 Jira Trigger: Issue Updated] --> B{🔀 If: Status == In Progress?}
+    B -->|False| Z[🛑 Ignore Event]
+    B -->|True| C[🤖 AI Developer Agent]
+    C <--> C1[🧠 Google Gemini Chat Model + Structured Output Parser]
+    C --> D[🧪 AI QA Test Agent]
+    D <--> D1[🧠 Google Gemini Chat Model1 + Structured Output Parser2]
+    D --> E[🌐 Get Main SHA: GET GitHub Ref]
+    E --> F[🌿 Create Branch: POST GitHub Refs]
+    F --> G[📤 Commit Feature Code: GitHub Create File]
+    G --> H[📤 Commit Unit Test: GitHub Create File]
+    H --> I[🔀 Create Pull Request: POST GitHub Pulls]
+    I -.->|Triggers CI| J[⚙️ GitHub Actions: dotnet build & test]
 ```
+
+---
 
 ## 🪜 Step-by-Step Node Execution
 
-1. **Jira Webhook Trigger (`issue_updated`):** Listens for Jira Cloud events and filters for stories transitioned to **In Progress**.
-2. **Initialize Loop State (`Set` Node):** Initializes `attempt = 0`, `errorLogs = ""`, `previousDevCode = ""`, and `previousQaCode = ""` inside a single n8n execution context.
-3. **Dev Agent (`.NET 10` Engineer):** Reads the Jira User Story, architectural constraints, and Gherkin scenarios to generate a single-file controller in `agentic-sdlc-poc/Controllers/`. On retry attempts (`attempt > 0`), enters **Repair Mode** using the compiler/test logs.
-4. **QA Agent (`xUnit` Automation Engineer):** Reads the Dev Agent's exact C# classes and generates isolated xUnit tests in `agentic-sdlc-test-poc/Controllers/`.
-5. **Sandbox Commit (`GitHub` Node):** Commits both files to an isolated `ai-sandbox/<JIRA-KEY>` branch and embeds `$execution.resumeUrl` in the commit message.
-6. **Quality Gate Wait (`Wait` Node):** Pauses execution until GitHub Actions finishes running `dotnet build` and `dotnet test` against `agentic-sdlc-poc.slnx` and posts the result back.
-7. **Self-Healing Retry Loop (`IF` Nodes):**
-   * **Green Build (`status === 'passed'`):** Opens a Pull Request from `ai-sandbox/<JIRA-KEY>` into `main` and transitions the Jira ticket to **In Review**.
-   * **Red Build (`status === 'failed'`):** Feeds the exact MSBuild/xUnit error logs back into the Dev and QA Agents for up to **3 attempts** before escalating to a human developer on Jira.
-
+1. **Jira Trigger (`Jira Trigger` Node):**
+   * Listens for incoming Jira Cloud webhook events whenever an issue is updated.
+2. **Status Filter (`If` Node):**
+   * Checks whether the ticket transitioned to **In Progress** (`true` branch). Non-matching status updates are ignored (`false` branch).
+3. **AI Developer Agent (`AI Agent` + `Google Gemini Chat Model` + `Structured Output Parser`):**
+   * Reads the Jira User Story, Technical & Architectural Constraints, and Gherkin scenarios.
+   * Generates clean, self-contained `.NET 10` Controller code (`agentic-sdlc-poc/Controllers/...`) formatted into a strict JSON schema (`filePath`, `code`, etc.).
+4. **AI QA Test Agent (`AI Agent` + `Google Gemini Chat Model1` + `Structured Output Parser2`):**
+   * Takes the Jira acceptance criteria along with the exact C# production code produced by the AI Developer Agent.
+   * Generates a complete `xUnit` test class targeting `agentic-sdlc-test-poc/Controllers/...` and outputs structured JSON.
+5. **Get Main SHA (`HTTP Request` — `GET`):**
+   * Calls the GitHub REST API (`GET /repos/{owner}/{repo}/git/ref/heads/main`) to fetch the latest commit SHA of the `main` branch.
+6. **Create Branch (`HTTP Request` — `POST`):**
+   * Calls `POST /repos/{owner}/{repo}/git/refs` using the retrieved `main` SHA to cut a new feature branch (e.g., `refs/heads/feature/{JIRA-KEY}`).
+7. **Commit Feature Code (`GitHub` — `Create File`):**
+   * Commits the generated `.NET 10` Controller file into `agentic-sdlc-poc/Controllers/` on the newly created feature branch.
+8. **Commit Unit Test (`GitHub` — `Create File`):**
+   * Commits the generated `xUnit` test file into `agentic-sdlc-test-poc/Controllers/` on the same feature branch.
+9. **Create Pull Request (`HTTP Request` — `POST`):**
+   * Calls `POST /repos/{owner}/{repo}/pulls` to open a Pull Request from the feature branch into `main`, automatically triggering your GitHub Actions `.NET 10` build and test workflow.
 
 ## Getting started
 
