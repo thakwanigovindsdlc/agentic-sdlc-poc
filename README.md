@@ -2,6 +2,24 @@
 
 This Proof of Concept (POC) demonstrates how **Agentic AI** can automate the end-to-end **Software Development Lifecycle (SDLC)** using **n8n** as the central orchestration engine.
 
+## 📋 Table of Contents
+
+- [From Traditional SDLC to Human-in-the-Loop Agentic SDLC](#-from-traditional-sdlc-to-human-in-the-loop-agentic-sdlc)
+- [Architecture Overview](#architecture-overview)
+  - [Execution Flow](#execution-flow)
+- [Getting Started](#getting-started)
+  - [Prerequisites](#prerequisites)
+  - [Clone and Verify the .NET 8 Solution](#clone-and-verify-the-net-8-solution)
+  - [Import and Configure n8n Workflows](#import-and-configure-n8n-workflows)
+  - [Run the Workflow](#run-the-workflow)
+- [Technologies](#technologies)
+- [Repository Structure](#repository-structure)
+- [Architectural Decisions](#architectural-decisions)
+- [Core AI & Agentic Fundamentals](#-core-ai--agentic-fundamentals)
+- [Learn More & Support](#learn-more--support)
+- [License](#license)
+
+
 Most teams today treat AI like a glorified autocomplete trapped inside a browser tab:
 * **Endless Copy-Pasting:** Copying requirements into a chat window, pasting generated snippets back into an IDE, and manually stitching files together.
 * **Zero Tool Awareness:** The chat window cannot see your Jira board, run `dotnet test` to verify its own code, or open a Git branch.
