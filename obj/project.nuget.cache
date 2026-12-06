@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "dgSpecHash": "wyAj4mS0av8=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\Dell\\source\\repos\\agentic-sdlc-poc\\agentic-sdlc-poc.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\Dell\\.nuget\\packages\\microsoft.aspnetcore.openapi\\10.0.15\\microsoft.aspnetcore.openapi.10.0.15.nupkg.sha512",
+    "C:\\Users\\Dell\\.nuget\\packages\\microsoft.openapi\\2.13.0\\microsoft.openapi.2.13.0.nupkg.sha512"
+  ],
+  "logs": []
+}
