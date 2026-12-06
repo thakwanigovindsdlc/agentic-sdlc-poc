@@ -250,11 +250,9 @@ dotnet test agentic-sdlc-poc.slnx --configuration Release
 
 ### Import and configure n8n workflows
 
-### Import and configure n8n workflows
-
 1. Import the sanitized workflow JSON files from `/workflows` into n8n (**Workflows > Import from File**):
-   - 📋 **Phase 1 — Specification & Governance**: `workflows/po-agent-gherkin-to-jira-sanitized.json`
-   - ⚙️ **Phase 2 — Autonomous Dev, QA & Git Delivery**: `workflows/dev-qa-agents-jira-to-github-pr-sanitized.json`
+   - 📋 **Phase 1 — Specification & Governance**: `workflows/01-spec-and-jira-creation.json`
+   - ⚙️ **Phase 2 — Autonomous Dev, QA & Git Delivery**: `workflows/02-dotnet-dev-qa-git-agents.json.json`
 
 2. Reconnect your credentials (**Google Gemini**, **Gmail**, **Jira Cloud**, **GitHub**) and replace the following configuration placeholders:
 
