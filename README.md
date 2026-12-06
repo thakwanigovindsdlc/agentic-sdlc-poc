@@ -141,6 +141,99 @@ sequenceDiagram
         GH->>GH: Trigger `.github/workflows/dotnet-ci.yml`
     end
 ```
+
+## 🔍 Detailed Workflow Breakdowns
+
+Dive into the node-by-node execution flow, Mermaid diagrams, and retry logic for each n8n workflow:
+
+* 📋 **[Workflow 1: Requirement Analysis & Human-in-the-Loop Governance](./docs/workflow-1-spec-and-governance.md)** — How Gherkin `.feature` files are transformed into structured Jira User Stories with email sign-off.
+* ⚙️ **[Workflow 2: Autonomous .NET 10 Dev, QA & Self-Healing CI Loop](./docs/workflow-2-autonomous-dev-qa-git.md)** — How Jira status changes trigger C# Controller generation, xUnit test authoring, GitHub Actions `.NET 10` verification, and automated self-healing retries.
+
+# 📋 Workflow 1: Requirement Analysis & Human-in-the-Loop Governance
+
+This workflow converts plain-English Gherkin `.feature` specifications into structured, developer-ready Jira User Stories—enforcing a **human-in-the-loop email approval gate** before anything enters the engineering backlog.
+
+---
+
+## 📊 Workflow 1 Execution Diagram
+
+```mermaid
+flowchart TD
+    A[📄 Trigger: Upload / Read Gherkin .feature File] --> B[🤖 Product Owner AI Agent]
+    B <--> C[🧠 LLM + Structured Output Parser]
+    B --> D[✉️ Send Approval Email to PO / Tech Lead]
+    D --> E[⏸️ Wait Node: On Webhook Call]
+    E -.->|Human Reviews Specs| F{👤 Stakeholder Decision}
+    F -->|Clicks Approve ✅| G[📋 Create Jira User Story]
+    G --> H[🏷️ Attach Story Points, Labels & Gherkin Block]
+    H --> I[✅ Notify Confirmation / Ready for Sprint]
+    F -->|Clicks Reject ❌| J[🛑 Stop Execution & Log Rejection]
+```
+
+---
+
+## 🪜 Step-by-Step Node Execution
+
+1. **Trigger & Feature File Ingestion (`Manual` / `Webhook` / `GitHub` Node):**
+   * Reads the raw Gherkin `.feature` file (such as `products-controller.feature`), preserving all scenario steps, data tables, tags (`@dotnet10`, `@controllers`, `@single-file`), and `# Technical & Architectural Constraints` comments.
+2. **Product Owner AI Agent (`AI Agent` Node):**
+   * Acts as a **Senior Technical Product Owner** to translate the Gherkin scenarios into an actionable Jira User Story.
+   * Extracts technical guardrails (target framework `.NET 10`, single-file controller path `agentic-sdlc-poc/Controllers/`, and expected HTTP status codes) so downstream agents in Workflow 2 do not over-engineer the solution.
+3. **Structured Output Parser (`JSON Schema` Node):**
+   * Enforces strict JSON output containing:
+     * `summary`: Action-oriented Jira title starting with a verb.
+     * `description`: Jira Wiki Markup containing the User Story, Technical & Architectural Constraints, API Contract, and the raw `{code:gherkin} ... {code}` specification.
+     * `storyPoints`: Fibonacci effort estimate (`1`, `2`, `3`, `5`, or `8`).
+     * `labels`: Clean Jira labels parsed from Gherkin `@tags`.
+     * `technicalConstraints`: Structured metadata (`framework`, `architectureStyle`, `targetFilePath`).
+4. **Stakeholder Approval Email (`SMTP` / `Gmail` / `Outlook` Node):**
+   * Sends a formatted email to the Product Owner or Tech Lead displaying the proposed Jira Summary, Story Points, API Acceptance Criteria, and two action links (`Approve` and `Reject`) powered by `$execution.resumeUrl`.
+5. **Human-in-the-Loop Gate (`Wait` Node):**
+   * Pauses the n8n execution (`On Webhook Call`) until the human reviewer clicks **Approve** or **Reject** in their email client—preventing unverified AI-generated tickets from cluttering the Jira board.
+6. **Decision Router (`IF` Node):**
+   * **Approved (`decision === 'approve'`):** Proceeds to create the ticket in Jira.
+   * **Rejected (`decision === 'reject'`):** Terminates the workflow cleanly without modifying Jira.
+7. **Create Jira User Story (`Jira` Node):**
+   * Automatically creates the **Story** in Jira Cloud using the parsed `summary`, `description`, `storyPoints`, and `labels`.
+   * Once a developer moves this ticket to **In Progress**, it automatically triggers **Workflow 2**.
+
+# ⚙️ Workflow 2: Autonomous .NET 10 Dev, QA & Self-Healing CI Loop
+
+This workflow automates code generation, unit testing, build verification, and pull request creation whenever a developer moves a Jira Story to **In Progress**.
+
+## 📊 Workflow 2 Execution Diagram
+
+```mermaid
+flowchart TD
+    A[🪝 Jira Webhook: Status = In Progress] --> B[📦 Loop State: attempt = 0]
+    B --> C[🤖 Dev Agent: Generate .NET 10 Controller]
+    C --> D[🧪 QA Agent: Generate xUnit Tests]
+    D --> E[📤 Push to GitHub: ai-sandbox/PROJ-KEY]
+    E --> F[⏸️ Wait Node: On Webhook Call]
+    F -.->|Triggers CI| G[⚙️ GitHub Actions: dotnet build & test]
+    G -.->|POST logs & status| F
+    F --> H{🚦 Build & Test Passed?}
+    H -->|Yes ✅| I[🔀 Create Pull Request to main]
+    I --> J[📋 Update Jira Status to In Review]
+    H -->|No ❌| K{🔄 attempt < 3?}
+    K -->|Yes| L[🩹 Increment attempt & Attach Error Logs]
+    L --> B
+    K -->|No| M[💬 Post Failure Logs on Jira for Human Review]
+```
+
+## 🪜 Step-by-Step Node Execution
+
+1. **Jira Webhook Trigger (`issue_updated`):** Listens for Jira Cloud events and filters for stories transitioned to **In Progress**.
+2. **Initialize Loop State (`Set` Node):** Initializes `attempt = 0`, `errorLogs = ""`, `previousDevCode = ""`, and `previousQaCode = ""` inside a single n8n execution context.
+3. **Dev Agent (`.NET 10` Engineer):** Reads the Jira User Story, architectural constraints, and Gherkin scenarios to generate a single-file controller in `agentic-sdlc-poc/Controllers/`. On retry attempts (`attempt > 0`), enters **Repair Mode** using the compiler/test logs.
+4. **QA Agent (`xUnit` Automation Engineer):** Reads the Dev Agent's exact C# classes and generates isolated xUnit tests in `agentic-sdlc-test-poc/Controllers/`.
+5. **Sandbox Commit (`GitHub` Node):** Commits both files to an isolated `ai-sandbox/<JIRA-KEY>` branch and embeds `$execution.resumeUrl` in the commit message.
+6. **Quality Gate Wait (`Wait` Node):** Pauses execution until GitHub Actions finishes running `dotnet build` and `dotnet test` against `agentic-sdlc-poc.slnx` and posts the result back.
+7. **Self-Healing Retry Loop (`IF` Nodes):**
+   * **Green Build (`status === 'passed'`):** Opens a Pull Request from `ai-sandbox/<JIRA-KEY>` into `main` and transitions the Jira ticket to **In Review**.
+   * **Red Build (`status === 'failed'`):** Feeds the exact MSBuild/xUnit error logs back into the Dev and QA Agents for up to **3 attempts** before escalating to a human developer on Jira.
+
+
 ## Getting started
 
 ### Prerequisites
