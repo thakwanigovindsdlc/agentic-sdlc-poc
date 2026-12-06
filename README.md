@@ -2,23 +2,17 @@
 
 This Proof of Concept (POC) demonstrates how **Agentic AI** can automate the end-to-end **Software Development Lifecycle (SDLC)** using **n8n** as the central orchestration engine.
 
+> **🚧 Proof of Concept (POC) — Initial Draft:** This repository is an early-stage architectural prototype demonstrating an end-to-end Agentic AI SDLC workflow using **n8n**, **Google Gemini**, **Jira Cloud**, and **.NET 10**. Workflows, prompts, and repository structure are actively evolving as additional capabilities (such as automated build/test feedback loops and multi-service support) are added.
+
 ## 📋 Table of Contents
 
 - [Introduction](#introduction)
 - [From Traditional SDLC to Human-in-the-Loop Agentic SDLC](#-from-traditional-sdlc-to-human-in-the-loop-agentic-sdlc)
-- [Architecture Overview](#architecture-overview)
-  - [Execution Flow](#execution-flow)
-- [Getting Started](#getting-started)
-  - [Prerequisites](#prerequisites)
-  - [Clone and Verify the .NET 8 Solution](#clone-and-verify-the-net-8-solution)
-  - [Import and Configure n8n Workflows](#import-and-configure-n8n-workflows)
-  - [Run the Workflow](#run-the-workflow)
-- [Technologies](#technologies)
-- [Repository Structure](#repository-structure)
-- [Architectural Decisions](#architectural-decisions)
-- [Core AI & Agentic Fundamentals](#-core-ai--agentic-fundamentals)
-- [Learn More & Support](#learn-more--support)
-- [License](#license)
+- [Architecture Overview & Detailed Workflows](#architecture-overview)
+- [Getting Started & Configuration](#getting-started)
+- [Technologies & Repository Structure](#technologies)
+- [Architectural Decisions & AI Fundamentals](#architectural-decisions)
+- [Learn More, Support & License](#learn-more--support)
 
 ## Introduction
 
@@ -28,7 +22,7 @@ Most teams today treat AI like a glorified autocomplete trapped inside a browser
 * **Manual Glue Work:** Engineers still waste hours updating tickets, writing boilerplate tests, fixing broken builds, and pushing commits by hand.
 
 This prototype breaks out of the chat box by wiring specialized AI agents directly into your live engineering stack via **n8n**:
-* **End-to-End Tool Execution:** Agents connect natively to **Jira**, the **.NET 8 SDK**, and **GitHub**—executing real actions instead of just suggesting text.
+* **End-to-End Tool Execution:** Agents connect natively to **Jira**, the **.NET 10 SDK**, and **GitHub**—executing real actions instead of just suggesting text.
 * **Role-Based Specialization:** Dedicated **Spec**, **Dev**, **QA**, and **Git** agents collaborate in sequence, passing structured outputs from one stage to the next.
 * **Built-In Governance & Quality Gates:** Plain-English **Gherkin `.feature` files** flow all the way to tested, CI-verified C# code in GitHub—protected by **human email approval** and automated **green-build gates** (`dotnet test`) at critical checkpoints.
 
@@ -49,7 +43,7 @@ This prototype breaks out of the chat box by wiring specialized AI agents direct
 >
 > | Traditional Day-to-Day SDLC | Agentic AI Transformation |
 > | :--- | :--- |
-> | **BA / PO** manually writes specs & Jira tickets | 🤖 **Spec Agent** drafts .NET 8 contracts & logs Jira Stories after human sign-off |
+> | **BA / PO** manually writes specs & Jira tickets | 🤖 **Spec Agent** drafts .NET 10 contracts & logs Jira Stories after human sign-off |
 > | **Developer** writes boilerplate APIs & DTOs | 🤖 **Dev Agent** implements C# Controllers, Services & DTOs on ticket pickup |
 > | **QA Engineer** writes & runs unit tests | 🤖 **QA Agent** authors xUnit tests & gates execution on `dotnet test` |
 > | **DevOps / Git** branches, pushes & triggers CI | 🤖 **Git Agent** cuts `feature/*` branches & triggers GitHub Actions on green builds |
@@ -60,7 +54,7 @@ If you find this project useful, please give it a star. Thanks! ⭐
 
 ## Architecture overview
 
-**n8n** orchestrates AI agents, human approval gates, Jira, local .NET 8 SDK runners, and GitHub CI/CD.
+**n8n** orchestrates AI agents, human approval gates, Jira, local .NET 10 SDK runners, and GitHub CI/CD.
 
 ```mermaid
 flowchart TB
@@ -74,7 +68,7 @@ flowchart TB
         SpecAgent["🤖 Spec Agent\n(Gherkin → API Specs)"]
         ApprovalGate{"✉️ Email Approval\n& Wait Gate"}
         JiraTrigger["🪝 Jira Webhook\n(Status: In Progress)"]
-        DevAgent["🤖 .NET 8 Dev Agent\n(Controllers, Services, DTOs)"]
+        DevAgent["🤖 .NET 10 Dev Agent\n(Controllers, Services, DTOs)"]
         QAAgent["🤖 xUnit QA Agent\n(Test Gen & Runner)"]
         QualityGate{"🚦 Build & Test Gate\n(Exit Code == 0?)"}
         GitAgent["🤖 Git Agent\n(Branch, Commit, Push)"]
@@ -83,7 +77,7 @@ flowchart TB
     subgraph External ["3. External Systems & Build Runner"]
         LLM[("LLM Provider\n(OpenAI / Azure / GitHub Models)")]
         Jira[("Jira Cloud\n(Backlog & Webhooks)")]
-        DotnetRunner["⚙️ .NET 8 SDK Runner\n(dotnet build & dotnet test)"]
+        DotnetRunner["⚙️ .NET 10 SDK Runner\n(dotnet build & dotnet test)"]
         GitHub[("GitHub Repo &\nGitHub Actions CI")]
     end
 
@@ -114,13 +108,13 @@ sequenceDiagram
     participant LLM as AI Agents (LLM)
     participant Jira as Jira Cloud
     actor Dev as Developer
-    participant SDK as .NET 8 CLI Runner
+    participant SDK as .NET 10 CLI Runner
     participant GH as GitHub & Actions CI
 
     rect rgb(235, 245, 255)
         Note over User,Jira: Phase 1: Requirement Analysis & Human-in-the-Loop Approval
-        User->>N8N: Upload / Trigger Gherkin (.feature)
-        N8N->>LLM: [Spec Agent] Generate .NET 8 API Specs
+        User->>N8N: Form Trigger (Submit Feature (BDD))
+        N8N->>LLM: [Spec Agent] Generate .NET 10 API Specs
         LLM-->>N8N: Return Markdown API Contract & Rules
         N8N->>User: Send Approval Email with Specs
         User->>N8N: Click Approve (Resumes Wait Node)
@@ -128,11 +122,11 @@ sequenceDiagram
     end
 
     rect rgb(235, 255, 240)
-        Note over Dev,GH: Phase 2: Autonomous .NET 8 Development, QA & CI Delivery
+        Note over Dev,GH: Phase 2: Autonomous .NET 10 Development, QA & CI Delivery
         Dev->>Jira: Move Story to "In Progress"
         Jira->>N8N: Fire Webhook (issue_updated)
         N8N->>LLM: [Dev Agent] Generate C# Controllers, Services & DTOs
-        LLM-->>N8N: Return .NET 8 Source Files
+        LLM-->>N8N: Return .NET 10 Source Files
         N8N->>LLM: [QA Agent] Generate xUnit Test Suite
         LLM-->>N8N: Return xUnit Test Files
         N8N->>SDK: Execute `dotnet build` & `dotnet test`
@@ -149,7 +143,7 @@ Dive into the node-by-node execution flow, Mermaid diagrams, and retry logic for
 * 📋 **[Workflow 1: Requirement Analysis & Human-in-the-Loop Governance](./docs/workflow-1-spec-and-governance.md)** — How Gherkin `.feature` files are transformed into structured Jira User Stories with email sign-off.
 * ⚙️ **[Workflow 2: Autonomous .NET 10 Dev, QA & Git Delivery](./docs/workflow-2-autonomous-dev-qa-git.md)** — How moving a Jira Story to **In Progress** triggers Google Gemini Dev and QA agents to generate `.NET 10` Controllers and `xUnit` tests, cut a feature branch, commit files, and open a Pull Request for GitHub Actions CI verification.
 
-# 📋 Workflow 1: Requirement Analysis & Human-in-the-Loop Governance
+### 📋 Workflow 1: Requirement Analysis & Human-in-the-Loop Governance
 
 This workflow converts plain-English Gherkin `.feature` specifications submitted via an n8n Form into structured, developer-ready Jira User Stories—enforcing a **Gmail human-in-the-loop approval gate** before anything enters the engineering backlog.
 
@@ -182,7 +176,8 @@ flowchart TD
    * Once approved, automatically creates the **Story** in Jira Cloud populated with the structured `summary`, `description`, `storyPoints`, and `labels`.
    * Moving this ticket to **In Progress** automatically triggers **Workflow 2**.
 
-# ⚙️ Workflow 2: Autonomous .NET 10 Dev, QA & Git Delivery
+
+### ⚙️ Workflow 2: Autonomous .NET 10 Dev, QA & Git Delivery
 
 This workflow automates C# code generation, xUnit test authoring, branch creation, file commits, and Pull Request creation whenever a developer moves a Jira Story to **In Progress**.
 
@@ -235,18 +230,18 @@ flowchart TD
 
 ### Prerequisites
 
-* **.NET 8.0 SDK** or later (`dotnet --version` output `8.0.x`)
-* **n8n** (Self-hosted via Docker with .NET 8 SDK or n8n Cloud connected to a build runner)
+* **.NET 10 SDK** or later (`dotnet --version` output `8.0.x`)
+* **n8n** (Self-hosted via Docker with .NET 10 SDK or n8n Cloud connected to a build runner)
 * **Jira Cloud** account with API Token and Webhook permissions (`issue_updated`)
 * **GitHub** Personal Access Token (PAT) with `repo` and `workflow` scopes
 * **LLM API Credentials** (OpenAI, Azure OpenAI, GitHub Models) and **SMTP** for approvals
 
-### Clone and verify the .NET 8 solution
+### Clone and verify the .NET 10 solution
 
 ```bash
 git clone https://github.com
 cd agentic-sdlc-poc
-dotnet test ./src/YourSolution.sln
+dotnet test agentic-sdlc-poc.slnx --configuration Release
 ```
 
 ### Import and configure n8n workflows
@@ -263,7 +258,7 @@ Import workflow definitions from `/workflows` into n8n (**Workflows > Import fro
 
 
 **Workflows:**
-* 📋 **Phase 1 — Specification & Governance** (`workflows/01-spec-and-jira-creation.json`): Converts Gherkin `.feature` files to .NET 8 specs, sends approval emails, and creates Jira Stories.
+* 📋 **Phase 1 — Specification & Governance** (`workflows/01-spec-and-jira-creation.json`): Converts Gherkin `.feature` files to .NET 10 specs, sends approval emails, and creates Jira Stories.
 * ⚙️ **Phase 2 — Autonomous Dev, QA & Git Delivery** (`workflows/02-dotnet-dev-qa-git-agents.json`): Triggered via Jira webhook when a story moves to `In Progress`; generates code/tests, runs `dotnet build`/`dotnet test`, and pushes `feature/*` branches.
 
 ### Run the workflow
@@ -290,23 +285,23 @@ Import workflow definitions from `/workflows` into n8n (**Workflows > Import fro
 ├── docs/decisions/                 # Architecture Decision Records (ADRs)
 ├── examples/order-discount.feature # Sample Gherkin feature file
 ├── prompts/                        # System prompts for Spec, Dev, and QA agents
-├── src/                            # Target .NET 8 API & xUnit test projects
+├── src/                            # Target .NET 10 API & xUnit test projects
 ├── workflows/                      # n8n workflow definitions
 └── README.md
 ```
 
 ## Architectural decisions
 
-* **Human-in-the-Loop Governance:** Email sign-off required prior to Jira backlog creation.
-* **Event-Driven Jira Handshake:** Agents trigger only when a story moves to `In Progress`.
-* **Green-Build Quality Gate:** Code pushes to GitHub only after passing `dotnet build` and `dotnet test`.
+- **Human-in-the-Loop Governance:** Requires explicit stakeholder approval via Gmail (`sendAndWait`) before any AI-generated User Story is created in Jira.
+- **Event-Driven Jira Handshake:** Autonomous development agents remain idle until a developer transitions a Jira Story to **In Progress**, preventing premature code generation.
+- **Pull Request & CI Quality Gate:** Agents commit generated `.NET 10` controllers and `xUnit` tests to isolated `feature/*` branches and open a Pull Request, automatically triggering GitHub Actions (`dotnet build` and `dotnet test`) before any code merges to `main`.
 
 ## 🧠 Core AI & Agentic Fundamentals
 
 Before diving into the n8n workflows, here is a quick primer on the core concepts powering this prototype—and how they work together inside the SDLC pipeline:
 
 * **Artificial Intelligence (AI):** The broad discipline of building systems capable of performing tasks that typically require human intelligence, such as understanding requirements, reasoning through edge cases, and writing software. *(Reference: [Google Cloud — What is Artificial Intelligence?](https://google.com))*
-* **Large Language Model (LLM) & Foundation Models:** Deep-learning models (such as GPT-4o, Claude, or Gemini) trained on vast amounts of text and code. In this POC, the **Model** acts as the reasoning engine that translates Gherkin scenarios into technical specs and writes C#/.NET 8 code. *(Reference: [Cloudflare — What is an LLM?](https://cloudflare.com))*
+* **Large Language Model (LLM) & Foundation Models:** Deep-learning models (such as GPT-4o, Claude, or Gemini) trained on vast amounts of text and code. In this POC, the **Model** acts as the reasoning engine that translates Gherkin scenarios into technical specs and writes C#/.NET 10 code. *(Reference: [Cloudflare — What is an LLM?](https://cloudflare.com))*
 * **System Prompts & Persona:** Role-specific instructions given to an LLM to constrain its behavior and output format—for example, instructing one model call to act strictly as a *Senior .NET Architect* and another as an *xUnit QA Engineer*. *(Reference: [OpenAI — Prompt Engineering Guide](https://openai.com))*
 * **Tool Use (Function Calling):** The ability for an LLM to interact with external systems rather than just returning text. In this workflow, agents use tools to create **Jira** issues, execute `dotnet build` and `dotnet test` commands, and push branches to **GitHub**. *(Reference: [OpenAI — Function Calling & Tool Use](https://developers.openai.com/api/docs/guides/function-calling))*
 * **AI Agent:** An autonomous unit that combines an **LLM (brain)**, a **System Prompt (role)**, **Memory/Context**, and **Tools (hands)** to accomplish a specific goal—such as our **Spec Agent**, **Dev Agent**, **QA Agent**, and **Git Agent**. *(Reference: [n8n Docs — What Agents Do](https://docs.n8n.io/build/integrate-ai/understand-ai-components/what-agents-do))*
