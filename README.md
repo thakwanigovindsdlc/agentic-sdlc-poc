@@ -1,5 +1,11 @@
 # AgenticSDLC — Multi-Agent SDLC Orchestration with n8n
 
+[![License: MIT](https://shields.io)](./LICENSE)
+![.NET 10](https://shields.io)
+![n8n](https://shields.io)
+![Google Gemini](https://shields.io)
+![Jira Cloud](https://shields.io)
+
 This Proof of Concept (POC) demonstrates how **Agentic AI** can automate the end-to-end **Software Development Lifecycle (SDLC)** using **n8n** as the central orchestration engine.
 
 > **🚧 Proof of Concept (POC) — Initial Draft:** This repository is an early-stage architectural prototype demonstrating an end-to-end Agentic AI SDLC workflow using **n8n**, **Google Gemini**, **Jira Cloud**, and **.NET 10**. Workflows, prompts, and repository structure are actively evolving as additional capabilities (such as automated build/test feedback loops and multi-service support) are added.
