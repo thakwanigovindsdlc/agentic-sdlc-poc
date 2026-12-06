@@ -1,4 +1,4 @@
-# AgenticSDLC — Multi Agentic n8n Workflow Implementation
+# AgenticSDLC — Multi-Agent SDLC Orchestration with n8n
 
 This Proof of Concept (POC) demonstrates how **Agentic AI** can automate the end-to-end **Software Development Lifecycle (SDLC)** using **n8n** as the central orchestration engine.
 
