@@ -236,7 +236,7 @@ flowchart TD
 ### Clone and verify the .NET 10 solution
 
 ```bash
-git clone https://github.com
+git clone https://github.com/thakwanigovindsdlc/agentic-sdlc-poc.git
 cd agentic-sdlc-poc
 dotnet test agentic-sdlc-poc.slnx --configuration Release
 ```
