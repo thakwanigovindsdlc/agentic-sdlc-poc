@@ -54,48 +54,46 @@ If you find this project useful, please give it a star. Thanks! ⭐
 
 ## Architecture overview
 
-**n8n** orchestrates AI agents, human approval gates, Jira, local .NET 10 SDK runners, and GitHub CI/CD.
+**n8n Cloud** orchestrates Google Gemini AI agents, Gmail approval gates, Jira Cloud webhooks, and GitHub Pull Request CI pipelines.
 
 ```mermaid
 flowchart TB
     subgraph Inputs ["1. Input & Governance"]
-        Gherkin[("Gherkin .feature File")]
+        Gherkin[("Submit Feature (BDD)\nn8n Form Trigger")]
         Human(["Product Owner / Tech Lead"])
     end
 
-    subgraph n8n ["2. n8n Orchestration Engine"]
+    subgraph n8n ["2. n8n Cloud Orchestration Engine"]
         direction TB
-        SpecAgent["🤖 Spec Agent\n(Gherkin → API Specs)"]
-        ApprovalGate{"✉️ Email Approval\n& Wait Gate"}
-        JiraTrigger["🪝 Jira Webhook\n(Status: In Progress)"]
-        DevAgent["🤖 .NET 10 Dev Agent\n(Controllers, Services, DTOs)"]
-        QAAgent["🤖 xUnit QA Agent\n(Test Gen & Runner)"]
-        QualityGate{"🚦 Build & Test Gate\n(Exit Code == 0?)"}
-        GitAgent["🤖 Git Agent\n(Branch, Commit, Push)"]
+        SpecAgent["🤖 AI Product Owner Agent\n(Gherkin → Jira Story JSON)"]
+        ApprovalGate{"✉️ Gmail Approval\n(sendAndWait Gate)"}
+        JiraTrigger["🪝 Jira Trigger\n(Status: In Progress)"]
+        DevAgent["🤖 AI Developer Agent\n(.NET 10 Single-File Controller)"]
+        QAAgent["🤖 AI QA Test Agent\n(xUnit Test Suite)"]
+        GitAgent["🤖 GitHub Automation\n(Branch, Commit Files & Open PR)"]
     end
 
-    subgraph External ["3. External Systems & Build Runner"]
-        LLM[("LLM Provider\n(OpenAI / Azure / GitHub Models)")]
+    subgraph External ["3. External Systems & CI Pipeline"]
+        LLM[("Google Gemini\nChat Model + Output Parser")]
         Jira[("Jira Cloud\n(Backlog & Webhooks)")]
-        DotnetRunner["⚙️ .NET 10 SDK Runner\n(dotnet build & dotnet test)"]
-        GitHub[("GitHub Repo &\nGitHub Actions CI")]
+        GitHub[("GitHub Repo\n(feature/* Branch & PR)")]
+        ActionsCI["⚙️ GitHub Actions CI\n(dotnet build & dotnet test)"]
     end
 
     Gherkin --> SpecAgent
     SpecAgent <--> LLM
     SpecAgent --> ApprovalGate
-    ApprovalGate <-->|"Approval Link"| Human
-    ApprovalGate -->|"Approved"| Jira
+    ApprovalGate <-->|"Approval Email"| Human
+    ApprovalGate -->|"Approved ✅"| Jira
 
     Jira -->|"Developer moves to In Progress"| JiraTrigger
     JiraTrigger --> DevAgent
     DevAgent <--> LLM
     DevAgent --> QAAgent
     QAAgent <--> LLM
-    QAAgent <--> DotnetRunner
-    DotnetRunner --> QualityGate
-    QualityGate -->|"Green ✅"| GitAgent
-    GitAgent -->|"Create Branch & Push"| GitHub
+    QAAgent --> GitAgent
+    GitAgent -->|"Create Branch, Commit & Open PR"| GitHub
+    GitHub -->|"Triggers PR Check"| ActionsCI
 ```
 
 ### Execution flow
@@ -104,35 +102,34 @@ flowchart TB
 sequenceDiagram
     autonumber
     actor User as PO / Stakeholder
-    participant N8N as n8n Orchestrator
-    participant LLM as AI Agents (LLM)
+    participant N8N as n8n Cloud Orchestrator
+    participant LLM as Google Gemini (LLM)
     participant Jira as Jira Cloud
     actor Dev as Developer
-    participant SDK as .NET 10 CLI Runner
-    participant GH as GitHub & Actions CI
+    participant GH as GitHub Repo
+    participant CI as GitHub Actions (.NET 10)
 
     rect rgb(235, 245, 255)
-        Note over User,Jira: Phase 1: Requirement Analysis & Human-in-the-Loop Approval
-        User->>N8N: Form Trigger (Submit Feature (BDD))
-        N8N->>LLM: [Spec Agent] Generate .NET 10 API Specs
-        LLM-->>N8N: Return Markdown API Contract & Rules
-        N8N->>User: Send Approval Email with Specs
-        User->>N8N: Click Approve (Resumes Wait Node)
-        N8N->>Jira: Create Jira Story (Specs + Gherkin)
+        Note over User,Jira: Phase 1: Requirement Analysis & Gmail Approval
+        User->>N8N: Submit Feature (BDD) Form
+        N8N->>LLM: [AI Product Owner Agent] Parse Gherkin & Constraints
+        LLM-->>N8N: Return Structured Jira Story JSON
+        N8N->>User: Send Approval Email (Gmail sendAndWait)
+        User->>N8N: Click Approve ✅
+        N8N->>Jira: Create Jira Story (Summary, Specs & Gherkin)
     end
 
     rect rgb(235, 255, 240)
-        Note over Dev,GH: Phase 2: Autonomous .NET 10 Development, QA & CI Delivery
+        Note over Dev,CI: Phase 2: Autonomous .NET 10 Dev, QA & PR Delivery
         Dev->>Jira: Move Story to "In Progress"
         Jira->>N8N: Fire Webhook (issue_updated)
-        N8N->>LLM: [Dev Agent] Generate C# Controllers, Services & DTOs
-        LLM-->>N8N: Return .NET 10 Source Files
-        N8N->>LLM: [QA Agent] Generate xUnit Test Suite
-        LLM-->>N8N: Return xUnit Test Files
-        N8N->>SDK: Execute `dotnet build` & `dotnet test`
-        SDK-->>N8N: Build Succeeded & All Tests Passed (Green ✅)
-        N8N->>GH: [Git Agent] Create `feature/PROJ-123` & Push Code
-        GH->>GH: Trigger `.github/workflows/dotnet-ci.yml`
+        N8N->>LLM: [AI Developer Agent] Generate .NET 10 Controller
+        LLM-->>N8N: Return C# Controller Code & File Path
+        N8N->>LLM: [AI QA Test Agent] Generate xUnit Unit Tests
+        LLM-->>N8N: Return C# xUnit Test Code & File Path
+        N8N->>GH: Create `feature/PROJ-123` Branch & Commit Files
+        N8N->>GH: Open Pull Request to `main`
+        GH->>CI: Trigger `.github/workflows/dotnet-ci.yml` (`dotnet build` & `dotnet test`)
     end
 ```
 
