@@ -27,7 +27,7 @@
         -32,
         0
       ],
-      "webhookId": "ee497c20-043e-4f43-9734-06279aab3e08"
+      "webhookId": "<YOUR_FORM_WEBHOOK_ID>"
     },
     {
       "parameters": {
@@ -62,7 +62,7 @@
       ],
       "credentials": {
         "googlePalmApi": {
-          "id": "gvoMAiPuYydGYHsu",
+          "id": "<YOUR_GEMINI_CREDENTIAL_ID>",
           "name": "Google Gemini(PaLM) Api account"
         }
       }
@@ -83,7 +83,7 @@
     {
       "parameters": {
         "operation": "sendAndWait",
-        "sendTo": "thakwanigovindsdlc@gmail.com",
+        "sendTo": "<YOUR_APPROVER_EMAIL>",
         "subject": "=Approval Needed: New Jira Story - {{ $json.output.summary }}",
         "message": "=<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"width: 100%; font-family: Arial, sans-serif; color: #333; line-height: 1.6; text-align: left;\">\n  <tr>\n    <td style=\"text-align: left; padding: 0;\">\n      <p style=\"margin: 0 0 10px 0; text-align: left;\">Hello,</p>\n      <p style=\"margin: 0 0 12px 0; text-align: left;\">The <strong>AI Product Owner Agent</strong> drafted a new Jira Story from Gherkin:</p>\n\n      <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"border-collapse: collapse; width: 100%; margin: 12px 0; text-align: left;\">\n        <tr>\n          <td style=\"padding: 8px 12px; border: 1px solid #dfe1e6; background: #f4f5f7; width: 115px; text-align: left;\"><strong>Summary</strong></td>\n          <td style=\"padding: 8px 12px; border: 1px solid #dfe1e6; text-align: left;\">{{ $json.output.summary }}</td>\n        </tr>\n        <tr>\n          <td style=\"padding: 8px 12px; border: 1px solid #dfe1e6; background: #f4f5f7; text-align: left;\"><strong>Story Points</strong></td>\n          <td style=\"padding: 8px 12px; border: 1px solid #dfe1e6; text-align: left;\">{{ $json.output.storyPoints }}</td>\n        </tr>\n      </table>\n\n      <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"border-collapse: collapse; width: 100%; border: 1px solid #dfe1e6; background: #ffffff; text-align: left;\">\n        <tr>\n          <td style=\"padding: 14px; text-align: left;\">\n            {{\n              $json.output.description\n                .replace(/\\{code:gherkin\\}\\n?/g, '<pre style=\"background:#f4f5f7;padding:10px;border-radius:4px;font-family:Consolas,monospace;font-size:12px;white-space:pre-wrap;word-break:break-word;text-align:left;margin:8px 0;\">')\n                .replace(/\\n?\\{code\\}/g, '</pre>')\n                .replace(/^\\* (.+)$/gm, '<li style=\"text-align:left;margin-bottom:4px;\">$1</li>')\n                .replace(/\\*([^*]+)\\*/g, '<strong>$1</strong>')\n                .replace(/\\n/g, '<br>')\n            }}\n          </td>\n        </tr>\n      </table>\n    </td>\n  </tr>\n</table>\n",
         "approvalOptions": {
@@ -99,10 +99,10 @@
         576,
         0
       ],
-      "webhookId": "e4fb4251-0f31-4f92-b8c9-168587f79ea4",
+      "webhookId": "<YOUR_GMAIL_WEBHOOK_ID>",
       "credentials": {
         "gmailOAuth2": {
-          "id": "lsK3yRYwLvbUwrfx",
+          "id": "<YOUR_GMAIL_CREDENTIAL_ID>",
           "name": "Gmail account"
         }
       }
@@ -111,13 +111,13 @@
       "parameters": {
         "project": {
           "__rl": true,
-          "value": "10000",
+          "value": "<YOUR_JIRA_PROJECT_ID>",
           "mode": "list",
-          "cachedResultName": "SDLC"
+          "cachedResultName": "<YOUR_JIRA_PROJECT_KEY>"
         },
         "issueType": {
           "__rl": true,
-          "value": "10004",
+          "value": "<YOUR_STORY_ISSUE_TYPE_ID>",
           "mode": "list",
           "cachedResultName": "Story"
         },
@@ -125,9 +125,9 @@
         "additionalFields": {
           "assignee": {
             "__rl": true,
-            "value": "712020:d9e885b7-a870-420a-8ace-6f470683321d",
+            "value": "<YOUR_JIRA_ASSIGNEE_ID>",
             "mode": "list",
-            "cachedResultName": "Govind Thakwani"
+            "cachedResultName": "<YOUR_JIRA_ASSIGNEE_NAME>"
           },
           "description": "={{ $('AI Product Owner Agent').item.json.output.description }}",
           "customFieldsUi": {
@@ -135,11 +135,11 @@
               {
                 "fieldId": {
                   "__rl": true,
-                  "value": "customfield_10020",
+                  "value": "<YOUR_SPRINT_CUSTOM_FIELD_ID>",
                   "mode": "list",
                   "cachedResultName": "Sprint"
                 },
-                "fieldValue": "={{ 2 }}"
+                "fieldValue": "={{ 1 }}"
               }
             ]
           }
@@ -155,7 +155,7 @@
       ],
       "credentials": {
         "jiraSoftwareCloudApi": {
-          "id": "OCsUh6cGv8XQxmdj",
+          "id": "<YOUR_JIRA_CREDENTIAL_ID>",
           "name": "Jira SW Cloud account"
         }
       }
@@ -224,12 +224,12 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "96a8d6aa-855a-47b4-b91f-e00682ce284d",
+  "versionId": "<WORKFLOW_VERSION_ID>",
   "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "c64204ee417256faed4c2d402332731535acc46fd1162104898f159e15c69039"
+    "templateCredsSetupCompleted": false,
+    "instanceId": "<YOUR_N8N_INSTANCE_ID>"
   },
   "nodeGroups": [],
-  "id": "hDPvU5IcaeuQxM4o",
+  "id": "<WORKFLOW_ID>",
   "tags": []
 }
