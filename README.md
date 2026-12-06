@@ -5,6 +5,7 @@
 ![n8n](https://img.shields.io/badge/n8n-Cloud-EA4B71.svg)
 ![Google Gemini](https://img.shields.io/badge/Google_Gemini-LLM-4285F4.svg)
 ![Jira Cloud](https://img.shields.io/badge/Jira_Cloud-Integration-0052CC.svg)
+![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-CI%2FCD-2088FF.svg)
 
 This Proof of Concept (POC) demonstrates how **Agentic AI** can automate the end-to-end **Software Development Lifecycle (SDLC)** using **n8n** as the central orchestration engine.
 
