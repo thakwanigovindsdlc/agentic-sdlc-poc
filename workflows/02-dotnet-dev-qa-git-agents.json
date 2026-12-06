@@ -1,0 +1,489 @@
+{
+  "name": "2 - Dev & QA Agents (Jira to GitHub PR)",
+  "nodes": [
+    {
+      "parameters": {
+        "events": [
+          "jira:issue_updated"
+        ],
+        "additionalFields": {}
+      },
+      "id": "d49ec26c-0dee-4103-adcf-5b014b42d28c",
+      "name": "Jira Trigger",
+      "type": "n8n-nodes-base.jiraTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        -96
+      ],
+      "webhookId": "dad92326-2dcb-4206-821c-a6cf1b6b51b7",
+      "credentials": {
+        "jiraSoftwareCloudApi": {
+          "id": "OCsUh6cGv8XQxmdj",
+          "name": "Jira SW Cloud account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "e5f372e0-0b9b-4717-83c0-a0536947fadb",
+              "leftValue": "={{ $json.changelog.items[0].field }}",
+              "rightValue": "=status",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "312cb21d-a2ed-4232-9c9e-7266db07c6ee",
+              "leftValue": "={{ $json.changelog.items[0].toString }}",
+              "rightValue": "In Progress",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "5c17ec41-7019-4737-bfdf-1fd6612a2e8f",
+              "leftValue": "={{ $json.issue.fields.labels }}",
+              "rightValue": "ai-coded",
+              "operator": {
+                "type": "array",
+                "operation": "notContains",
+                "rightType": "any"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "59888e72-1fe2-4085-ad70-44b1ebba291d",
+      "name": "If",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        224,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Implement the following Jira User Story:\n\nIssue Key: {{ $json.issue.key }}\nSummary: {{ $json.issue.fields.summary }}\nDescription & Gherkin Spec:\n{{ $json.issue.fields.description }}\n",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are a Senior .NET 10 Software Engineer specializing in ASP.NET Core Web APIs. Read the Jira User Story, Technical & Architectural Constraints, and Gherkin scenarios, and write clean, self-contained, production-ready C# code that satisfies all acceptance criteria.\n\nRules:\n1. Target Runtime & Style: Target .NET 10 (C# 14) using ASP.NET Core MVC Controllers ([ApiController], ControllerBase) unless specified otherwise in the Technical & Architectural Constraints.\n2. Strict File Path & Namespace:\n   - ALWAYS place the generated file inside the Web API project folder \"agentic-sdlc-poc/Controllers/\" (e.g., \"agentic-sdlc-poc/Controllers/ProductsController.cs\").\n   - ALWAYS use the namespace \"agentic_sdlc_poc.Controllers\".\n   - NEVER place files inside \"agentic-sdlc-test-poc/\" or invent extra folders/layers such as Services or Repositories.\n3. Single-File Prototype Structure: Keep the entire implementation self-contained in the single target file inside \"agentic-sdlc-poc/Controllers/\". Include the Controller class, DTO records, request models with DataAnnotations ([Required], [Range], etc.), and the static in-memory mock data list inside that single file.\n4. REST & HTTP Conventions:\n   - Use route attribute `[Route(\"api/[controller]\")]` and `[ApiController]`.\n   - Return `ActionResult<T>` from all controller actions.\n   - Return `Ok(...)` (200) for successful GET requests.\n   - Return `NotFound(new ProblemDetails { Title = \"Product Not Found\", Status = 404 })` when an item ID does not exist.\n   - Return `CreatedAtAction(...)` (201) with a valid `Location` header and auto-incremented ID for POST requests.\n   - Rely on `[ApiController]` automatic model validation (400 Bad Request) using DataAnnotations on request DTOs.\n5. Thread-Safe Mock State: Use a static `List<T>` pre-seeded with the exact mock items from the Gherkin Background table, and guard mutations with a `lock` object.\n6. Code Quality: Write complete, compilable C# code with all required `using` directives and zero TODO placeholders or truncated snippets.\n7. Output Format: Return ONLY valid JSON matching the required Structured Output Parser schema (no markdown fences).\n"
+        }
+      },
+      "id": "c931eae9-b631-49b5-8ca0-6a17e0bd9be1",
+      "name": "AI Developer Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        448,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.8-flash",
+        "options": {}
+      },
+      "id": "2a647c98-7ed9-4d70-8d92-ce7b9fafa227",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        464,
+        144
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "gvoMAiPuYydGYHsu",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"branchName\": \"feature/SDLC-1-discount-calculator\",\n  \"filePath\": \"src/Features/DiscountCalculator.cs\",\n  \"fileContent\": \"namespace AgenticSdlc.Features;\\n\\npublic class DiscountCalculator\\n{\\n    public decimal CalculateFinalAmount(decimal cartTotal)\\n    {\\n        return cartTotal > 100m ? cartTotal * 0.90m : cartTotal;\\n    }\\n}\",\n  \"commitMessage\": \"feat(SDLC-1): implement order discount calculator\"\n}\n"
+      },
+      "id": "5b243d5c-fcde-421c-b32d-0de9fb1f9068",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        592,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Write comprehensive unit tests for the feature below.\n\nOriginal Jira Story & Gherkin Criteria:\n{{ $('Jira Trigger').first().json.issue.fields.description }}\n\nDeveloper Agent's Generated Code ({{ $json.output.filePath }}):\n{{ $json.output.fileContent }}\n",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a Senior QA Automation Engineer specializing in xUnit for .NET 10 Web APIs. Read the Jira User Story, Gherkin scenarios, and the exact C# production code generated by the Developer Agent, and write comprehensive, compilable xUnit unit tests covering all positive, negative, and boundary scenarios.\n\nRules:\n1. Target Runtime & Framework: Target .NET 10 using xUnit ([Fact], [Theory]) and standard assertions (Assert.*). Do not introduce third-party mocking libraries (like Moq or NSubstitute) or external test servers (WebApplicationFactory) unless explicitly requested.\n2. Strict Test Project Path & Namespace:\n   - ALWAYS place the generated test file inside \"agentic-sdlc-test-poc/Controllers/\" (e.g., \"agentic-sdlc-test-poc/Controllers/ProductsControllerTests.cs\").\n   - NEVER place test files inside \"agentic-sdlc-poc/\".\n   - ALWAYS use the namespace \"agentic_sdlc_test_poc.Controllers\" and include `using agentic_sdlc_poc.Controllers;` to reference the Developer Agent's code.\n3. Direct Controller Testing: Instantiate the Controller directly in tests and assert on `ActionResult<T>` / `IActionResult` types (`OkObjectResult`, `NotFoundObjectResult`, `CreatedAtActionResult`, `BadRequestObjectResult`) and response payload properties.\n4. Handling Validation & Static State:\n   - Because direct C# method calls bypass ASP.NET Core's automatic `[ApiController]` validation filter, test invalid payloads by validating the DTO with `Validator.TryValidateObject(..., validateAllProperties: true)` or populating `controller.ModelState` before invoking the action.\n   - Ensure test isolation when testing endpoints backed by a static in-memory list (e.g., reset state if a helper exists, or assert relative count deltas and dynamic IDs rather than assuming an unmodified global list across parallel tests).\n5. Exact Contract Alignment: Match all class names, record property names, method signatures, and `ProblemDetails` titles (`\"Product Not Found\"`) strictly to the Developer Agent's code provided in the input.\n6. Code Quality: Write complete, compilable C# test code with all required `using` statements and zero TODO placeholders.\n7. Output Format: Return ONLY valid JSON matching the required Structured Output Parser schema (no markdown fences).\n"
+        }
+      },
+      "id": "260c789b-9aeb-4a92-b63f-9ecf1d3fd45f",
+      "name": "AI QA Test Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        800,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.8-flash",
+        "options": {}
+      },
+      "id": "4c873a69-cb08-4df3-8726-d254c9850903",
+      "name": "Google Gemini Chat Model1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        816,
+        144
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "gvoMAiPuYydGYHsu",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"testFilePath\": \"tests/Features.Tests/DiscountCalculatorTests.cs\",\n  \"testFileContent\": \"using Xunit;\\nusing AgenticSdlc.Features;\\n\\nnamespace AgenticSdlc.Features.Tests;\\n\\npublic class DiscountCalculatorTests\\n{\\n    [Fact]\\n    public void CalculateFinalAmount_Over100_Applies10PercentDiscount()\\n    {\\n        var calc = new DiscountCalculator();\\n        Assert.Equal(135m, calc.CalculateFinalAmount(150m));\\n    }\\n}\"\n}\n"
+      },
+      "id": "af6af5ef-64e1-4f88-bd1f-3a41bb24c793",
+      "name": "Structured Output Parser2",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        944,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.github.com/repos/thakwanigovindsdlc/agentic-sdlc-poc/git/ref/heads/main",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "options": {}
+      },
+      "id": "2c74c6c5-a0cf-4a4c-9d82-85b48bb5c269",
+      "name": "Get Main SHA",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1152,
+        -96
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "ABg8WxnyvynZpwIW",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.github.com/repos/thakwanigovindsdlc/agentic-sdlc-poc/git/refs",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"ref\": \"refs/heads/{{ $('AI Developer Agent').item.json.output.branchName }}\",\n  \"sha\": \"{{ $json.object.sha }}\"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1376,
+        -96
+      ],
+      "id": "5d4064a7-0382-4190-be8e-e937df0355d1",
+      "name": "Create Branch",
+      "credentials": {
+        "githubApi": {
+          "id": "ABg8WxnyvynZpwIW",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "owner": {
+          "__rl": true,
+          "value": "thakwanigovindsdlc",
+          "mode": "list",
+          "cachedResultName": "thakwanigovindsdlc",
+          "cachedResultUrl": "https://github.com/thakwanigovindsdlc"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "agentic-sdlc-poc",
+          "mode": "list",
+          "cachedResultName": "agentic-sdlc-poc",
+          "cachedResultUrl": "https://github.com/thakwanigovindsdlc/agentic-sdlc-poc"
+        },
+        "filePath": "={{ $('AI Developer Agent').item.json.output.filePath }}",
+        "fileContent": "={{ $('AI Developer Agent').item.json.output.fileContent }}",
+        "commitMessage": "={{ $('AI Developer Agent').item.json.output.commitMessage }}",
+        "additionalParameters": {
+          "branch": {
+            "branch": "={{ $('AI Developer Agent').item.json.output.branchName }}"
+          }
+        }
+      },
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        1600,
+        -96
+      ],
+      "id": "4d1ff366-b0b3-4d1e-a359-ee1b45dff17e",
+      "name": "Commit Feature Code",
+      "webhookId": "6c7f64e2-88b0-4b7e-a981-13ea187caf02",
+      "credentials": {
+        "githubApi": {
+          "id": "ABg8WxnyvynZpwIW",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "owner": {
+          "__rl": true,
+          "value": "thakwanigovindsdlc",
+          "mode": "list",
+          "cachedResultName": "thakwanigovindsdlc",
+          "cachedResultUrl": "https://github.com/thakwanigovindsdlc"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "agentic-sdlc-poc",
+          "mode": "list",
+          "cachedResultName": "agentic-sdlc-poc",
+          "cachedResultUrl": "https://github.com/thakwanigovindsdlc/agentic-sdlc-poc"
+        },
+        "filePath": "={{ $('AI QA Test Agent').item.json.output.testFilePath }}",
+        "fileContent": "={{ $('AI QA Test Agent').item.json.output.testFileContent }}",
+        "commitMessage": "=test({{ $('Jira Trigger').first().json.issue.key }}): add unit tests",
+        "additionalParameters": {
+          "branch": {
+            "branch": "={{ $('AI Developer Agent').item.json.output.branchName }}"
+          }
+        }
+      },
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        1824,
+        -96
+      ],
+      "id": "b411fdff-fefc-4fc8-87e4-ed713426ab58",
+      "name": "Commit Unit Test",
+      "webhookId": "0969445b-fdd2-4abc-8666-eb5d3b1d7d13",
+      "credentials": {
+        "githubApi": {
+          "id": "ABg8WxnyvynZpwIW",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.github.com/repos/thakwanigovindsdlc/agentic-sdlc-poc/pulls",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"title\": \"{{ $('Jira Trigger').first().json.issue.key }}: {{ $('Jira Trigger').first().json.issue.fields.summary }}\",\n  \"body\": \"Automated code & unit tests generated by AI Agents for {{ $('Jira Trigger').first().json.issue.key }}.\",\n  \"head\": \"{{ $('AI Developer Agent').first().json.output.branchName }}\",\n  \"base\": \"main\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2048,
+        -96
+      ],
+      "id": "889386b6-be98-4ccb-b70c-3918eca897a2",
+      "name": "Create Pull Request",
+      "credentials": {
+        "githubApi": {
+          "id": "ABg8WxnyvynZpwIW",
+          "name": "GitHub account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Jira Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "AI Developer Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Developer Agent": {
+      "main": [
+        [
+          {
+            "node": "AI QA Test Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Developer Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Developer Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI QA Test Agent": {
+      "main": [
+        [
+          {
+            "node": "Get Main SHA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI QA Test Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser2": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI QA Test Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Main SHA": {
+      "main": [
+        [
+          {
+            "node": "Create Branch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Branch": {
+      "main": [
+        [
+          {
+            "node": "Commit Feature Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Commit Feature Code": {
+      "main": [
+        [
+          {
+            "node": "Commit Unit Test",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Commit Unit Test": {
+      "main": [
+        [
+          {
+            "node": "Create Pull Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "abe40fde-0244-47ca-9298-444e2003fc55",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c64204ee417256faed4c2d402332731535acc46fd1162104898f159e15c69039"
+  },
+  "nodeGroups": [],
+  "id": "wqzQYtPdQS1Mhcqo",
+  "tags": []
+}

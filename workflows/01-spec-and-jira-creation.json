@@ -1,0 +1,235 @@
+{
+  "name": "1 - PO Agent (Gherkin to Jira)",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Product Owner - Gherkin Feature Input",
+        "formDescription": "Paste your Gherkin .feature specification to generate Jira User Stories.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "gherkinText",
+              "fieldType": "textarea",
+              "placeholder": "Paste Feature / Scenario / Given-When-Then here...",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "path": "PO-Agent"
+        }
+      },
+      "id": "159cfe98-8ff6-4217-8a61-1ada8f3a5a36",
+      "name": "Submit Feature (BDD)",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.7,
+      "position": [
+        -32,
+        0
+      ],
+      "webhookId": "ee497c20-043e-4f43-9734-06279aab3e08"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.gherkinText }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are an experienced Senior Technical Product Owner specializing in .NET Web API systems. Your job is to transform Gherkin .feature specifications into clean, actionable, and developer-ready Jira User Stories.\n\nRules:\n1. Summary: Create a concise, action-oriented Jira Summary (title) starting with a verb (e.g., \"Implement Products API Controller with Mock Data\").\n2. Description: Format the Jira description using Jira Wiki Markup with these exact sections:\n   - *User Story*: \"As a..., I want..., so that...\"\n   - *Technical & Architectural Constraints*: Extract any `#` comment blocks, tags (e.g., `@dotnet10`, `@controllers`, `@single-file`), or technical guardrails from the Gherkin file so downstream developers and AI agents follow the exact architecture.\n   - *API Contract & Acceptance Criteria*: Bullet-pointed list detailing routes, HTTP methods, request/response schemas, status codes, and validation rules.\n   - *Gherkin Specification*: Include the complete, unmodified original Gherkin block wrapped inside {code:gherkin} ... {code} tags at the bottom.\n3. Story Points: Estimate effort using Fibonacci points (1, 2, 3, 5, or 8) based on endpoint count, validation logic, and test complexity.\n4. Output Format: Return ONLY a valid JSON object matching this exact schema (no markdown code fences around the JSON):\n{\n  \"summary\": \"string\",\n  \"description\": \"string\",\n  \"storyPoints\": number,\n  \"labels\": [\"string\"]\n}\n"
+        }
+      },
+      "id": "088d467d-1f88-426a-b543-134660a3872a",
+      "name": "AI Product Owner Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.8-flash",
+        "options": {}
+      },
+      "id": "d1e32a49-d7d2-422b-b7f9-b56e56731a0f",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        240
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "gvoMAiPuYydGYHsu",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"summary\": \"Implement Order Discount Calculator for orders over 100\",\n  \"description\": \"As an e-commerce customer, I want to receive a 10% loyalty discount on orders over 100.\\n\\n*Acceptance Criteria:*\\n- Cart total > 100 receives 10% discount\\n- Final payable amount reflects the 10% deduction\\n\\n{code:gherkin}\\nFeature: Order Discount Calculator...\\n{code}\",\n  \"storyPoints\": 3\n}\n"
+      },
+      "id": "2d945432-c885-45f4-bfc7-59ba1f06fd49",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        432,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "thakwanigovindsdlc@gmail.com",
+        "subject": "=Approval Needed: New Jira Story - {{ $json.output.summary }}",
+        "message": "=<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"width: 100%; font-family: Arial, sans-serif; color: #333; line-height: 1.6; text-align: left;\">\n  <tr>\n    <td style=\"text-align: left; padding: 0;\">\n      <p style=\"margin: 0 0 10px 0; text-align: left;\">Hello,</p>\n      <p style=\"margin: 0 0 12px 0; text-align: left;\">The <strong>AI Product Owner Agent</strong> drafted a new Jira Story from Gherkin:</p>\n\n      <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"border-collapse: collapse; width: 100%; margin: 12px 0; text-align: left;\">\n        <tr>\n          <td style=\"padding: 8px 12px; border: 1px solid #dfe1e6; background: #f4f5f7; width: 115px; text-align: left;\"><strong>Summary</strong></td>\n          <td style=\"padding: 8px 12px; border: 1px solid #dfe1e6; text-align: left;\">{{ $json.output.summary }}</td>\n        </tr>\n        <tr>\n          <td style=\"padding: 8px 12px; border: 1px solid #dfe1e6; background: #f4f5f7; text-align: left;\"><strong>Story Points</strong></td>\n          <td style=\"padding: 8px 12px; border: 1px solid #dfe1e6; text-align: left;\">{{ $json.output.storyPoints }}</td>\n        </tr>\n      </table>\n\n      <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"border-collapse: collapse; width: 100%; border: 1px solid #dfe1e6; background: #ffffff; text-align: left;\">\n        <tr>\n          <td style=\"padding: 14px; text-align: left;\">\n            {{\n              $json.output.description\n                .replace(/\\{code:gherkin\\}\\n?/g, '<pre style=\"background:#f4f5f7;padding:10px;border-radius:4px;font-family:Consolas,monospace;font-size:12px;white-space:pre-wrap;word-break:break-word;text-align:left;margin:8px 0;\">')\n                .replace(/\\n?\\{code\\}/g, '</pre>')\n                .replace(/^\\* (.+)$/gm, '<li style=\"text-align:left;margin-bottom:4px;\">$1</li>')\n                .replace(/\\*([^*]+)\\*/g, '<strong>$1</strong>')\n                .replace(/\\n/g, '<br>')\n            }}\n          </td>\n        </tr>\n      </table>\n    </td>\n  </tr>\n</table>\n",
+        "approvalOptions": {
+          "values": {}
+        },
+        "options": {}
+      },
+      "id": "2f7b0bb3-510a-4eee-8546-191ff64ec317",
+      "name": "Send Approval Mail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        576,
+        0
+      ],
+      "webhookId": "e4fb4251-0f31-4f92-b8c9-168587f79ea4",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "lsK3yRYwLvbUwrfx",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "project": {
+          "__rl": true,
+          "value": "10000",
+          "mode": "list",
+          "cachedResultName": "SDLC"
+        },
+        "issueType": {
+          "__rl": true,
+          "value": "10004",
+          "mode": "list",
+          "cachedResultName": "Story"
+        },
+        "summary": "={{ $('AI Product Owner Agent').item.json.output.summary }}",
+        "additionalFields": {
+          "assignee": {
+            "__rl": true,
+            "value": "712020:d9e885b7-a870-420a-8ace-6f470683321d",
+            "mode": "list",
+            "cachedResultName": "Govind Thakwani"
+          },
+          "description": "={{ $('AI Product Owner Agent').item.json.output.description }}",
+          "customFieldsUi": {
+            "customFieldsValues": [
+              {
+                "fieldId": {
+                  "__rl": true,
+                  "value": "customfield_10020",
+                  "mode": "list",
+                  "cachedResultName": "Sprint"
+                },
+                "fieldValue": "={{ 2 }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "d9d930ed-2d5f-4194-be2b-52360bbbebe3",
+      "name": "Create Jira Story",
+      "type": "n8n-nodes-base.jira",
+      "typeVersion": 1,
+      "position": [
+        800,
+        0
+      ],
+      "credentials": {
+        "jiraSoftwareCloudApi": {
+          "id": "OCsUh6cGv8XQxmdj",
+          "name": "Jira SW Cloud account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Submit Feature (BDD)": {
+      "main": [
+        [
+          {
+            "node": "AI Product Owner Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Product Owner Agent": {
+      "main": [
+        [
+          {
+            "node": "Send Approval Mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Product Owner Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Product Owner Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Approval Mail": {
+      "main": [
+        [
+          {
+            "node": "Create Jira Story",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "96a8d6aa-855a-47b4-b91f-e00682ce284d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c64204ee417256faed4c2d402332731535acc46fd1162104898f159e15c69039"
+  },
+  "nodeGroups": [],
+  "id": "hDPvU5IcaeuQxM4o",
+  "tags": []
+}
