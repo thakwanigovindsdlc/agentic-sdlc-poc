@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("agentic-sdlc-poc")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+fbad9d778b02e87088494d3b19fc0347df8fd5e7")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+27617ffcb8d320008f6f65259e1a93e1d17a4a59")]
 [assembly: System.Reflection.AssemblyProductAttribute("agentic-sdlc-poc")]
 [assembly: System.Reflection.AssemblyTitleAttribute("agentic-sdlc-poc")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
