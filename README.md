@@ -316,4 +316,4 @@ For enhancements or issues, please raise an issue in the repository.
 
 ## License
 
-MIT License.
+This project is licensed under the [MIT License](./LICENSE).
