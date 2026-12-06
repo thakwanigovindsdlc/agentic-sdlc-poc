@@ -4,6 +4,7 @@ This Proof of Concept (POC) demonstrates how **Agentic AI** can automate the end
 
 ## 📋 Table of Contents
 
+- [Introduction](#-introduction)
 - [From Traditional SDLC to Human-in-the-Loop Agentic SDLC](#-from-traditional-sdlc-to-human-in-the-loop-agentic-sdlc)
 - [Architecture Overview](#architecture-overview)
   - [Execution Flow](#execution-flow)
@@ -19,6 +20,7 @@ This Proof of Concept (POC) demonstrates how **Agentic AI** can automate the end
 - [Learn More & Support](#learn-more--support)
 - [License](#license)
 
+## Introduction
 
 Most teams today treat AI like a glorified autocomplete trapped inside a browser tab:
 * **Endless Copy-Pasting:** Copying requirements into a chat window, pasting generated snippets back into an IDE, and manually stitching files together.
