@@ -149,7 +149,7 @@ This workflow converts plain-English Gherkin `.feature` specifications submitted
 
 ---
 
-## 📊 Workflow 1 Execution Diagram
+### 📊 Workflow 1 Execution Diagram
 
 ```mermaid
 flowchart TD
@@ -162,7 +162,7 @@ flowchart TD
 
 ---
 
-## 🪜 Step-by-Step Node Execution
+### 🪜 Step-by-Step Node Execution
 
 1. **Submit Feature (BDD) (`On form submission` Trigger):**
    * Provides a clean web form where a Product Owner or BA pastes or submits the raw Gherkin `.feature` specification (including tags like `@dotnet10`, `@controllers`, `@single-file`, and `# Technical & Architectural Constraints`).
@@ -183,7 +183,7 @@ This workflow automates C# code generation, xUnit test authoring, branch creatio
 
 ---
 
-## 📊 Workflow 2 Execution Diagram
+### 📊 Workflow 2 Execution Diagram
 
 ```mermaid
 flowchart TD
@@ -203,7 +203,7 @@ flowchart TD
 
 ---
 
-## 🪜 Step-by-Step Node Execution
+### 🪜 Step-by-Step Node Execution
 
 1. **Jira Trigger (`Jira Trigger` Node):**
    * Listens for incoming Jira Cloud webhook events whenever an issue is updated.
@@ -230,7 +230,7 @@ flowchart TD
 
 ### Prerequisites
 
-* **.NET 10 SDK** or later (`dotnet --version` output `8.0.x`)
+* **.NET 10 SDK** or later (`dotnet --version` output `10.0.x`)
 * **n8n** (Self-hosted via Docker with .NET 10 SDK or n8n Cloud connected to a build runner)
 * **Jira Cloud** account with API Token and Webhook permissions (`issue_updated`)
 * **GitHub** Personal Access Token (PAT) with `repo` and `workflow` scopes
@@ -253,7 +253,7 @@ Import workflow definitions from `/workflows` into n8n (**Workflows > Import fro
 | `GITHUB_OWNER` | GitHub username or organization | `<your-github-username>` |
 | `GITHUB_REPO` | Target GitHub repository name | `<your-repo-name>` |
 | `BASE_BRANCH` | `main`, `develop` | `main` |
-| `DOTNET_SLN_PATH` | Relative path to target `.sln` file | `./src/<YourSolution>.sln` |
+| `DOTNET_SLN_PATH` | Relative path to target `.sln` file | `./src/agentic-sdlc-poc.slnx` |
 | `JIRA_PROJECT_KEY` | Target Jira project key | `<PROJECT_KEY>` |
 
 
@@ -270,7 +270,7 @@ Import workflow definitions from `/workflows` into n8n (**Workflows > Import fro
 
 ## Technologies
 
-* **ASP.NET Core 8** (Web API, C# 12)
+* **ASP.NET Core 10** (Web API, C# 14)
 * **xUnit** (Automated Unit Testing)
 * **n8n** (Multi-Agent Workflow & Orchestration)
 * **Jira Cloud REST API** (Backlog & Lifecycle Webhooks)
@@ -312,7 +312,7 @@ Before diving into the n8n workflows, here is a quick primer on the core concept
 ## Learn more & support
 
 * 📖 [n8n AI Agent Workflows](https://n8n.io)
-* 📖 [ASP.NET Core 8 Web API](https://microsoft.com)
+* 📖 [.NET 10 Web API](https://microsoft.com)
 
 For enhancements or issues, please raise an issue in the repository.
 
