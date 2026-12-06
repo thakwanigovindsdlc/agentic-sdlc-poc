@@ -182,10 +182,6 @@ flowchart TD
    * Once approved, automatically creates the **Story** in Jira Cloud populated with the structured `summary`, `description`, `storyPoints`, and `labels`.
    * Moving this ticket to **In Progress** automatically triggers **Workflow 2**.
 
-# ⚙️ Workflow 2: Autonomous .NET 10 Dev, QA & Self-Healing CI Loop
-
-This workflow automates code generation, unit testing, build verification, and pull request creation whenever a developer moves a Jira Story to **In Progress**.
-
 # ⚙️ Workflow 2: Autonomous .NET 10 Dev, QA & Git Delivery
 
 This workflow automates C# code generation, xUnit test authoring, branch creation, file commits, and Pull Request creation whenever a developer moves a Jira Story to **In Progress**.
