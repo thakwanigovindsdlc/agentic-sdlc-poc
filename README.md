@@ -4,7 +4,7 @@ This Proof of Concept (POC) demonstrates how **Agentic AI** can automate the end
 
 ## 📋 Table of Contents
 
-- [Introduction](#-introduction)
+- [Introduction](#introduction)
 - [From Traditional SDLC to Human-in-the-Loop Agentic SDLC](#-from-traditional-sdlc-to-human-in-the-loop-agentic-sdlc)
 - [Architecture Overview](#architecture-overview)
   - [Execution Flow](#execution-flow)
