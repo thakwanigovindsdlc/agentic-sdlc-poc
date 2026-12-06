@@ -147,11 +147,11 @@ sequenceDiagram
 Dive into the node-by-node execution flow, Mermaid diagrams, and retry logic for each n8n workflow:
 
 * 📋 **[Workflow 1: Requirement Analysis & Human-in-the-Loop Governance](./docs/workflow-1-spec-and-governance.md)** — How Gherkin `.feature` files are transformed into structured Jira User Stories with email sign-off.
-* ⚙️ **[Workflow 2: Autonomous .NET 10 Dev, QA & Self-Healing CI Loop](./docs/workflow-2-autonomous-dev-qa-git.md)** — How Jira status changes trigger C# Controller generation, xUnit test authoring, GitHub Actions `.NET 10` verification, and automated self-healing retries.
+* ⚙️ **[Workflow 2: Autonomous .NET 10 Dev, QA & Git Delivery](./docs/workflow-2-autonomous-dev-qa-git.md)** — How moving a Jira Story to **In Progress** triggers Google Gemini Dev and QA agents to generate `.NET 10` Controllers and `xUnit` tests, cut a feature branch, commit files, and open a Pull Request for GitHub Actions CI verification.
 
 # 📋 Workflow 1: Requirement Analysis & Human-in-the-Loop Governance
 
-This workflow converts plain-English Gherkin `.feature` specifications into structured, developer-ready Jira User Stories—enforcing a **human-in-the-loop email approval gate** before anything enters the engineering backlog.
+This workflow converts plain-English Gherkin `.feature` specifications submitted via an n8n Form into structured, developer-ready Jira User Stories—enforcing a **Gmail human-in-the-loop approval gate** before anything enters the engineering backlog.
 
 ---
 
@@ -159,39 +159,28 @@ This workflow converts plain-English Gherkin `.feature` specifications into stru
 
 ```mermaid
 flowchart TD
-    A[📄 Trigger: Upload / Read Gherkin .feature File] --> B[🤖 Product Owner AI Agent]
-    B <--> C[🧠 LLM + Structured Output Parser]
-    B --> D[✉️ Send Approval Email to PO / Tech Lead]
-    D --> E[⏸️ Wait Node: On Webhook Call]
-    E -.->|Human Reviews Specs| F{👤 Stakeholder Decision}
-    F -->|Clicks Approve ✅| G[📋 Create Jira User Story]
-    G --> H[🏷️ Attach Story Points, Labels & Gherkin Block]
-    H --> I[✅ Notify Confirmation / Ready for Sprint]
+    A[📝 Submit Feature (BDD): n8n Form Trigger] --> B[🤖 AI Product Owner Agent]
+    B <--> B1[🧠 Google Gemini Chat Model + Structured Output Parser]
+    B --> C[✉️ Send Approval Mail: Gmail sendAndWait]
+    C -.->|Stakeholder Clicks Approve ✅| D[📋 Create Jira Story: Jira Create Issue]
+    D --> E[✅ Ready for Sprint / Workflow 2]
 ```
 
 ---
 
 ## 🪜 Step-by-Step Node Execution
 
-1. **Trigger & Feature File Ingestion (`Manual` / `Webhook` / `GitHub` Node):**
-   * Reads the raw Gherkin `.feature` file (such as `products-controller.feature`), preserving all scenario steps, data tables, tags (`@dotnet10`, `@controllers`, `@single-file`), and `# Technical & Architectural Constraints` comments.
-2. **Product Owner AI Agent (`AI Agent` Node):**
-   * Acts as a **Senior Technical Product Owner** to translate the Gherkin scenarios into an actionable Jira User Story.
-   * Extracts technical guardrails (target framework `.NET 10`, single-file controller path `agentic-sdlc-poc/Controllers/`, and expected HTTP status codes) so downstream agents in Workflow 2 do not over-engineer the solution.
-3. **Structured Output Parser (`JSON Schema` Node):**
-   * Enforces strict JSON output containing:
-     * `summary`: Action-oriented Jira title starting with a verb.
-     * `description`: Jira Wiki Markup containing the User Story, Technical & Architectural Constraints, API Contract, and the raw `{code:gherkin} ... {code}` specification.
-     * `storyPoints`: Fibonacci effort estimate (`1`, `2`, `3`, `5`, or `8`).
-     * `labels`: Clean Jira labels parsed from Gherkin `@tags`.
-     * `technicalConstraints`: Structured metadata (`framework`, `architectureStyle`, `targetFilePath`).
-4. **Stakeholder Approval Email (`SMTP` / `Gmail` / `Outlook` Node):**
-   * Sends a formatted email to the Product Owner or Tech Lead displaying the proposed Jira Summary, Story Points, API Acceptance Criteria, and two action links (`Approve` and `Reject`) powered by `$execution.resumeUrl`.
-5. **Human-in-the-Loop Gate (`Wait` Node):**
-   * Pauses the n8n execution (`On Webhook Call`) until the human reviewer clicks **Approve** in their email client—preventing unverified AI-generated tickets from cluttering the Jira board.
-7. **Create Jira User Story (`Jira` Node):**
-   * Automatically creates the **Story** in Jira Cloud using the parsed `summary`, `description`, `storyPoints`, and `labels`.
-   * Once a developer moves this ticket to **In Progress**, it automatically triggers **Workflow 2**.
+1. **Submit Feature (BDD) (`On form submission` Trigger):**
+   * Provides a clean web form where a Product Owner or BA pastes or submits the raw Gherkin `.feature` specification (including tags like `@dotnet10`, `@controllers`, `@single-file`, and `# Technical & Architectural Constraints`).
+2. **AI Product Owner Agent (`AI Agent` + `Google Gemini Chat Model` + `Structured Output Parser`):**
+   * Acts as a **Senior Technical Product Owner** powered by Google Gemini to transform the Gherkin scenarios into an actionable Jira User Story.
+   * Enforces a strict JSON schema containing `summary`, Jira Wiki Markup `description` (with `{code:gherkin}` blocks and technical guardrails), Fibonacci `storyPoints`, `labels`, and `technicalConstraints`.
+3. **Send Approval Mail (`Gmail` — `sendAndWait: message`):**
+   * Sends an approval email containing the proposed Jira Summary, Story Points, and Acceptance Criteria, and automatically pauses workflow execution until the stakeholder clicks **Approve**.
+   * If the stakeholder does not approve, the workflow remains paused without modifying Jira.
+4. **Create Jira Story (`Jira` — `create: issue`):**
+   * Once approved, automatically creates the **Story** in Jira Cloud populated with the structured `summary`, `description`, `storyPoints`, and `labels`.
+   * Moving this ticket to **In Progress** automatically triggers **Workflow 2**.
 
 # ⚙️ Workflow 2: Autonomous .NET 10 Dev, QA & Self-Healing CI Loop
 
