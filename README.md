@@ -146,7 +146,7 @@ This workflow converts plain-English Gherkin `.feature` specifications submitted
 
 ---
 
-### 📊 Workflow 1 Execution Diagram
+#### 📊 Workflow 1 Execution Diagram
 
 ```mermaid
 flowchart TD
@@ -159,7 +159,7 @@ flowchart TD
 
 ---
 
-### 🪜 Step-by-Step Node Execution
+#### 🪜 Step-by-Step Node Execution
 
 1. **Submit Feature (BDD) (`On form submission` Trigger):**
    * Provides a clean web form where a Product Owner or BA pastes or submits the raw Gherkin `.feature` specification (including tags like `@dotnet10`, `@controllers`, `@single-file`, and `# Technical & Architectural Constraints`).
@@ -180,7 +180,7 @@ This workflow automates C# code generation, xUnit test authoring, branch creatio
 
 ---
 
-### 📊 Workflow 2 Execution Diagram
+#### 📊 Workflow 2 Execution Diagram
 
 ```mermaid
 flowchart TD
@@ -200,7 +200,7 @@ flowchart TD
 
 ---
 
-### 🪜 Step-by-Step Node Execution
+#### 🪜 Step-by-Step Node Execution
 
 1. **Jira Trigger (`Jira Trigger` Node):**
    * Listens for incoming Jira Cloud webhook events whenever an issue is updated.
