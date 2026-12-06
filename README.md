@@ -281,12 +281,13 @@ Import workflow definitions from `/workflows` into n8n (**Workflows > Import fro
 ## Repository structure
 
 ```text
-├── .github/workflows/dotnet-ci.yml # GitHub Actions CI pipeline
-├── docs/decisions/                 # Architecture Decision Records (ADRs)
-├── examples/order-discount.feature # Sample Gherkin feature file
-├── prompts/                        # System prompts for Spec, Dev, and QA agents
-├── src/                            # Target .NET 10 API & xUnit test projects
-├── workflows/                      # n8n workflow definitions
+├── .github/workflows/          # GitHub Actions CI pipeline (dotnet build & test)
+├── agentic-sdlc-poc/           # .NET 10 Web API project
+├── agentic-sdlc-test-poc/      # .NET 10 xUnit test project
+├── prompts/                    # System prompts & JSON schemas (PO, Dev, QA agents)
+├── workflows/                  # Exported n8n workflow JSONs (Workflow 1 & Workflow 2)
+├── agentic-sdlc-poc.slnx       # Visual Studio 2026 / .NET 10 solution file
+├── products-controller.feature # Sample Gherkin BDD specification
 └── README.md
 ```
 
