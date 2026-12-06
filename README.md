@@ -234,7 +234,7 @@ flowchart TD
 * **n8n** (Self-hosted via Docker with .NET 10 SDK or n8n Cloud connected to a build runner)
 * **Jira Cloud** account with API Token and Webhook permissions (`issue_updated`)
 * **GitHub** Personal Access Token (PAT) with `repo` and `workflow` scopes
-* **LLM API Credentials** (OpenAI, Azure OpenAI, GitHub Models) and **SMTP** for approvals
+* **LLM API Credentials** Google Gemini API Key and Gmail OAuth2 Credentials (for sendAndWait)
 
 ### Clone and verify the .NET 10 solution
 
@@ -253,13 +253,13 @@ Import workflow definitions from `/workflows` into n8n (**Workflows > Import fro
 | `GITHUB_OWNER` | GitHub username or organization | `<your-github-username>` |
 | `GITHUB_REPO` | Target GitHub repository name | `<your-repo-name>` |
 | `BASE_BRANCH` | `main`, `develop` | `main` |
-| `DOTNET_SLN_PATH` | Relative path to target `.sln` file | `./src/agentic-sdlc-poc.slnx` |
+| `DOTNET_SLN_PATH` | Relative path to target `.sln` file | `agentic-sdlc-poc.slnx` |
 | `JIRA_PROJECT_KEY` | Target Jira project key | `<PROJECT_KEY>` |
 
 
 **Workflows:**
 * 📋 **Phase 1 — Specification & Governance** (`workflows/01-spec-and-jira-creation.json`): Converts Gherkin `.feature` files to .NET 10 specs, sends approval emails, and creates Jira Stories.
-* ⚙️ **Phase 2 — Autonomous Dev, QA & Git Delivery** (`workflows/02-dotnet-dev-qa-git-agents.json`): Triggered via Jira webhook when a story moves to `In Progress`; generates code/tests, runs `dotnet build`/`dotnet test`, and pushes `feature/*` branches.
+* ⚙️ **Phase 2 — Autonomous Dev, QA & Git Delivery** (`workflows/02-dotnet-dev-qa-git-agents.json`): Triggered via Jira webhook when a story moves to `In Progress`; generates code/tests, cuts a feature/ branch, commits files, and opens a Pull Request for GitHub Actions CI verification.
 
 ### Run the workflow
 
@@ -275,8 +275,8 @@ Import workflow definitions from `/workflows` into n8n (**Workflows > Import fro
 * **n8n** (Multi-Agent Workflow & Orchestration)
 * **Jira Cloud REST API** (Backlog & Lifecycle Webhooks)
 * **GitHub & GitHub Actions** (Source Control & CI Pipeline)
-* **OpenAI / Azure OpenAI / GitHub Models** (LLM Providers)
-* **SMTP / Gmail / Outlook** (Approval Notifications)
+* **Google Gemini** (LLM Providers)
+* **Gmail (sendAndWait)** (Approval Notifications)
 
 ## Repository structure
 
