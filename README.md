@@ -1,18 +1,12 @@
-# Agentic AI SDLC Automation
-
-## Introduction
+# AgenticSDLC — Multi Agentic n8n Workflow Implementation
 
 This Proof of Concept (POC) demonstrates how **Agentic AI** can automate the end-to-end **Software Development Lifecycle (SDLC)** using **n8n** as the central orchestration engine.
 
-## From "Chat-Tab Ping-Pong" to Autonomous Agentic Workflows
-
-### 😫 The Pain: "Chat-Tab Ping-Pong"
 Most teams today treat AI like a glorified autocomplete trapped inside a browser tab:
 * **Endless Copy-Pasting:** Copying requirements into a chat window, pasting generated snippets back into an IDE, and manually stitching files together.
 * **Zero Tool Awareness:** The chat window cannot see your Jira board, run `dotnet test` to verify its own code, or open a Git branch.
 * **Manual Glue Work:** Engineers still waste hours updating tickets, writing boilerplate tests, fixing broken builds, and pushing commits by hand.
 
-### 🚀 The Shift: Specialized AI Agents & Orchestrated Workflows
 This prototype breaks out of the chat box by wiring specialized AI agents directly into your live engineering stack via **n8n**:
 * **End-to-End Tool Execution:** Agents connect natively to **Jira**, the **.NET 8 SDK**, and **GitHub**—executing real actions instead of just suggesting text.
 * **Role-Based Specialization:** Dedicated **Spec**, **Dev**, **QA**, and **Git** agents collaborate in sequence, passing structured outputs from one stage to the next.
