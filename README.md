@@ -250,7 +250,27 @@ dotnet test agentic-sdlc-poc.slnx --configuration Release
 
 ### Import and configure n8n workflows
 
-Import workflow definitions from `/workflows` into n8n (**Workflows > Import from File**) and configure:
+### Import and configure n8n workflows
+
+1. Import the sanitized workflow JSON files from `/workflows` into n8n (**Workflows > Import from File**):
+   - 📋 **Phase 1 — Specification & Governance**: `workflows/po-agent-gherkin-to-jira-sanitized.json`
+   - ⚙️ **Phase 2 — Autonomous Dev, QA & Git Delivery**: `workflows/dev-qa-agents-jira-to-github-pr-sanitized.json`
+
+2. Reconnect your credentials (**Google Gemini**, **Gmail**, **Jira Cloud**, **GitHub**) and replace the following configuration placeholders:
+
+#### Shared Placeholders (Workflows 1 & 2)
+* **`\<YOUR_GEMINI_CREDENTIAL_ID\>`**: Google Gemini Chat Model nodes (WF 1 & 2) — Replace with your Gemini API credential ID.
+* **`\<YOUR_JIRA_CREDENTIAL_ID\>`**: Jira nodes / triggers — Replace with your Jira Cloud credential ID.
+* **`\<YOUR_N8N_INSTANCE_ID\>`**: Workflow `meta` block — Auto-populated upon import.
+
+#### Workflow 1 Placeholders (`1 - PO Agent`)
+* **Jira & Approval Settings**: Replace `\<YOUR_APPROVER_EMAIL\>` (sign-off email), `\<YOUR_GMAIL_CREDENTIAL_ID\>` (Gmail OAuth2), `\<YOUR_JIRA_PROJECT_ID\>` / `\<YOUR_JIRA_PROJECT_KEY\>` (project details), `\<YOUR_STORY_ISSUE_TYPE_ID\>` (issue type), `\<YOUR_JIRA_ASSIGNEE_ID\>` / `\<YOUR_JIRA_ASSIGNEE_NAME\>` (assignee), and `\<YOUR_SPRINT_CUSTOM_FIELD_ID\>` (Sprint field) in the respective node parameters.
+* **Webhooks**: `\<YOUR_FORM_WEBHOOK_ID\>` and `\<YOUR_GMAIL_WEBHOOK_ID\>` are regenerated automatically by n8n upon saving or activating.
+
+#### Workflow 2 Placeholders (`2 - Dev & QA Agents`)
+* **GitHub & Project Settings**: Replace `\<YOUR_GITHUB_CREDENTIAL_ID\>` (PAT credential ID), `\<YOUR_GITHUB_USERNAME\>` (user/org), and `\<YOUR_REPO_NAME\>` in GitHub nodes.
+* **Code Paths & Namespaces**: Configure `\<YOUR_PROJECT_FOLDER\>`, `\<YOUR_PROJECT_NAMESPACE\>`, `\<YOUR_TEST_PROJECT_FOLDER\>`, and `\<YOUR_TEST_PROJECT_NAMESPACE\>` inside the AI Developer & QA agent system prompts.
+
 
 | Option | Values | Default |
 | :--- | :--- | :--- |
