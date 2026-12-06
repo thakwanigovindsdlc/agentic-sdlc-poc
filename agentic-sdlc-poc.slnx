@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="agentic-sdlc-poc/agentic-sdlc-poc.csproj" />
+  <Project Path="agentic-sdlc-test-poc/agentic-sdlc-test-poc.csproj" Id="87bb93ae-bfae-48ef-a35d-90bfb5139039" />
+</Solution>
