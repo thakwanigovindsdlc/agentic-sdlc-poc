@@ -159,11 +159,11 @@ This workflow converts plain-English Gherkin `.feature` specifications submitted
 
 ```mermaid
 flowchart TD
-    A[📝 Submit Feature (BDD): n8n Form Trigger] --> B[🤖 AI Product Owner Agent]
-    B <--> B1[🧠 Google Gemini Chat Model + Structured Output Parser]
-    B --> C[✉️ Send Approval Mail: Gmail sendAndWait]
-    C -.->|Stakeholder Clicks Approve ✅| D[📋 Create Jira Story: Jira Create Issue]
-    D --> E[✅ Ready for Sprint / Workflow 2]
+    A["📝 Submit Feature (BDD): n8n Form Trigger"] --> B["🤖 AI Product Owner Agent"]
+    B <--> B1["🧠 Google Gemini Chat Model + Structured Output Parser"]
+    B --> C["✉️ Send Approval Mail: Gmail sendAndWait"]
+    C -.->|"Stakeholder Clicks Approve ✅"| D["📋 Create Jira Story: Jira Create Issue"]
+    D --> E["✅ Ready for Sprint / Workflow 2"]
 ```
 
 ---
