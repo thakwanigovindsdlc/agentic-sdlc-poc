@@ -62,25 +62,12 @@ If you find this project useful, please give it a star. Thanks! ⭐
 
 ## 🎥 Live Demo Walkthrough
 
-Watch the end-to-end execution of the two n8n agentic workflows in action:
-
-### 📋 Workflow 1: Spec & Jira Governance
-**Gherkin BDD → AI PO Agent → Gmail Approval → Jira Story**
-
-
-### ⚙ Workflow 2: Autonomous Dev, QA & Git
-**Jira "In Progress" → AI Dev & QA Agents → Feature Branch & PR**
-
-https://youtu.be/cq39PrZhbOk
-
-## 🎥 Live Demo Walkthrough
-
 Watch the end-to-end execution of the two n8n agentic workflows in action *(Tip: Ctrl+Click or Middle-Click to open in a new tab)*:
 
 | 📋 Workflow 1: Spec & Jira Governance | ⚙ Workflow 2: Autonomous Dev, QA & Git |
 | :--- | :--- |
 | **Gherkin BDD → AI PO Agent → Gmail Approval → Jira Story** | **Jira "In Progress" → AI Dev & QA Agents → Feature Branch & PR** |
-| <a href="https://youtu.be/AlGN-sEeY4o"><img src="https://github.com/user-attachments/assets/c10270ef-8402-4650-8f4f-ac61174a3fc2" /></a> | <a href="https://youtu.be/cq39PrZhbOk"><img src="https://github.com/user-attachments/assets/c10270ef-8402-4650-8f4f-ac61174a3fc2" /></a> |
+| <a href="https://youtu.be/AlGN-sEeY4o" target="_blank" rel="noopener noreferrer"><img src="https://github.com/user-attachments/assets/c10270ef-8402-4650-8f4f-ac61174a3fc2" /></a> | <a href="https://youtu.be/cq39PrZhbOk" target="_blank" rel="noopener noreferrer"><img src="https://github.com/user-attachments/assets/c10270ef-8402-4650-8f4f-ac61174a3fc2" /></a> |
 | [▶ Watch Part 1 on YouTube]([https://youtu.be/AlGN-sEeY4o]) | [▶ Watch Part 2 on YouTube]([https://youtu.be/cq39PrZhbOk]) |
 
 ## Architecture overview
