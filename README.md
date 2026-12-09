@@ -11,6 +11,21 @@ This Proof of Concept (POC) demonstrates how **Agentic AI** can automate the end
 
 > **🚧 Proof of Concept (POC) — Initial Draft:** This repository is an early-stage architectural prototype demonstrating an end-to-end Agentic AI SDLC workflow using **n8n**, **Google Gemini**, **Jira Cloud**, and **.NET 10**. Workflows, prompts, and repository structure are actively evolving as additional capabilities (such as automated build/test feedback loops and multi-service support) are added.
 
+## 🎥 Live Demo Walkthrough
+
+Watch the end-to-end execution of the two n8n agentic workflows in action *(Tip: Ctrl+Click or Middle-Click to open in a new tab)*:
+
+| 📋 Workflow 1: Spec & Jira Governance | ⚙ Workflow 2: Autonomous Dev, QA & Git |
+| :--- | :--- |
+| **Gherkin BDD → AI PO Agent → Gmail Approval → Jira Story** | **Jira "In Progress" → AI Dev & QA Agents → Feature Branch & PR** |
+| [![Watch Workflow 1 Demo][thumb1]][vid1] | [![Watch Workflow 2 Demo][thumb2]][vid2] |
+| [▶ Watch Part 1 on YouTube][vid1] | [▶ Watch Part 2 on YouTube][vid2] |
+
+[thumb1]: https:// + https://ytimg.com
+[vid1]: https:// + youtu.be/AlGN-sEeY4o
+[thumb2]: https:// + https://ytimg.com
+[vid2]: https:// + youtu.be/cq39PrZhbOk
+
 ## 📋 Table of Contents
 
 - [Introduction](#introduction)
