@@ -67,7 +67,7 @@ If you find this project useful, please give it a star. Thanks! ⭐
 | 📋 Workflow 1: Spec & Jira Governance | ⚙ Workflow 2: Autonomous Dev, QA & Git |
 | :--- | :--- |
 | **Gherkin BDD → AI PO Agent → Gmail Approval → Jira Story** | **Jira "In Progress" → AI Dev & QA Agents → Feature Branch & PR** |
-| <a href="https://youtu.be/AlGN-sEeY4o" target="_blank" rel="noopener noreferrer"><img src="https://github.com/user-attachments/assets/c10270ef-8402-4650-8f4f-ac61174a3fc2" /></a> | <a href="https://youtu.be/cq39PrZhbOk" target="_blank" rel="noopener noreferrer"><img src="https://github.com/user-attachments/assets/c10270ef-8402-4650-8f4f-ac61174a3fc2" /></a> |
+| <a href="https://youtu.be/AlGN-sEeY4o" target="_blank" rel="noopener noreferrer"><img width="400" alt="Workflow 1 Demo" src="https://github.com/user-attachments/assets/c10270ef-8402-4650-8f4f-ac61174a3fc2" /></a> | <a href="https://youtu.be/cq39PrZhbOk" target="_blank" rel="noopener noreferrer"><img src="https://github.com/user-attachments/assets/c10270ef-8402-4650-8f4f-ac61174a3fc2" width="400" alt="Workflow 2 Demo"/></a> |
 | [▶ Watch Part 1 on YouTube]([https://youtu.be/AlGN-sEeY4o]) | [▶ Watch Part 2 on YouTube]([https://youtu.be/cq39PrZhbOk]) |
 
 ## Architecture overview
