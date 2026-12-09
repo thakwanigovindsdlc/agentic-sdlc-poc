@@ -62,7 +62,7 @@ If you find this project useful, please give it a star. Thanks! ⭐
 
 ## 🎥 Live Demo Walkthrough
 
-Watch the end-to-end execution of the two n8n agentic workflows in action *(Tip: Ctrl+Click or Middle-Click to open in a new tab)*:
+### Watch the end-to-end execution of the two n8n agentic workflows in action *(Tip: Ctrl+Click or Middle-Click to open in a new tab)*:
 
 | 📋 Workflow 1: Spec & Jira Governance | ⚙ Workflow 2: Autonomous Dev, QA & Git |
 | :--- | :--- |
