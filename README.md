@@ -18,13 +18,8 @@ Watch the end-to-end execution of the two n8n agentic workflows in action *(Tip:
 | 📋 Workflow 1: Spec & Jira Governance | ⚙ Workflow 2: Autonomous Dev, QA & Git |
 | :--- | :--- |
 | **Gherkin BDD → AI PO Agent → Gmail Approval → Jira Story** | **Jira "In Progress" → AI Dev & QA Agents → Feature Branch & PR** |
-| [![Watch Workflow 1 Demo][thumb1]][vid1] | [![Watch Workflow 2 Demo][thumb2]][vid2] |
-| [▶ Watch Part 1 on YouTube][vid1] | [▶ Watch Part 2 on YouTube][vid2] |
-
-[thumb1]: https:// + https://ytimg.com
-[vid1]: https:// + youtu.be/AlGN-sEeY4o
-[thumb2]: https:// + https://ytimg.com
-[vid2]: https:// + youtu.be/cq39PrZhbOk
+| [![Watch Workflow 1 Demo][https://ytimg.com]][https:// + youtu.be/AlGN-sEeY4o] | [![Watch Workflow 2 Demo][https://ytimg.com]][https:// + youtu.be/cq39PrZhbOk] |
+| [▶ Watch Part 1 on YouTube][https:// + youtu.be/AlGN-sEeY4o] | [▶ Watch Part 2 on YouTube][https:// + youtu.be/cq39PrZhbOk] |
 
 ## 📋 Table of Contents
 
