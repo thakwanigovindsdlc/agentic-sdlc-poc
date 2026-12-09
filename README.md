@@ -11,25 +11,16 @@ This Proof of Concept (POC) demonstrates how **Agentic AI** can automate the end
 
 > **🚧 Proof of Concept (POC) — Initial Draft:** This repository is an early-stage architectural prototype demonstrating an end-to-end Agentic AI SDLC workflow using **n8n**, **Google Gemini**, **Jira Cloud**, and **.NET 10**. Workflows, prompts, and repository structure are actively evolving as additional capabilities (such as automated build/test feedback loops and multi-service support) are added.
 
-## 🎥 Live Demo Walkthrough
-
-Watch the end-to-end execution of the two n8n agentic workflows in action *(Tip: Ctrl+Click or Middle-Click to open in a new tab)*:
-
-| 📋 Workflow 1: Spec & Jira Governance | ⚙ Workflow 2: Autonomous Dev, QA & Git |
-| :--- | :--- |
-| **Gherkin BDD → AI PO Agent → Gmail Approval → Jira Story** | **Jira "In Progress" → AI Dev & QA Agents → Feature Branch & PR** |
-| [![Watch Workflow 1 Demo][https://ytimg.com]][https:// + youtu.be/AlGN-sEeY4o] | [![Watch Workflow 2 Demo][https://ytimg.com]][https:// + youtu.be/cq39PrZhbOk] |
-| [▶ Watch Part 1 on YouTube][https:// + youtu.be/AlGN-sEeY4o] | [▶ Watch Part 2 on YouTube][https:// + youtu.be/cq39PrZhbOk] |
-
 ## 📋 Table of Contents
 
-- [Introduction](#introduction)
-- [From Traditional SDLC to Human-in-the-Loop Agentic SDLC](#-from-traditional-sdlc-to-human-in-the-loop-agentic-sdlc)
-- [Architecture Overview & Detailed Workflows](#architecture-overview)
-- [Getting Started & Configuration](#getting-started)
-- [Technologies & Repository Structure](#technologies)
-- [Architectural Decisions & AI Fundamentals](#architectural-decisions)
-- [Learn More, Support & License](#learn-more--support)
+- 🚀 [Introduction](#introduction)
+- 💡 [From Traditional SDLC to Human-in-the-Loop Agentic SDLC](#-from-traditional-sdlc-to-human-in-the-loop-agentic-sdlc)
+- 🎥 [Live Demo Walkthrough](#-live-demo-walkthrough)
+- 🏗️ [Architecture Overview & Detailed Workflows](#architecture-overview)
+- ⚙️ [Getting Started & Configuration](#getting-started)
+- 🛠️ [Technologies & Repository Structure](#technologies)
+- 🧠 [Architectural Decisions & AI Fundamentals](#architectural-decisions)
+- 📖 [Learn More, Support & License](#learn-more--support)
 
 ## Introduction
 
@@ -68,6 +59,20 @@ This prototype breaks out of the chat box by wiring specialized AI agents direct
 > *Every traditional handoff in the software lifecycle is reimagined as an autonomous, event-driven AI agent—keeping humans in control of decisions while agents handle the heavy lifting.*
 
 If you find this project useful, please give it a star. Thanks! ⭐
+
+## 🎥 Live Demo Walkthrough
+
+Watch the end-to-end execution of the two n8n agentic workflows in action:
+
+### 📋 Workflow 1: Spec & Jira Governance
+**Gherkin BDD → AI PO Agent → Gmail Approval → Jira Story**
+
+https://youtu.be/AlGN-sEeY4o
+
+### ⚙ Workflow 2: Autonomous Dev, QA & Git
+**Jira "In Progress" → AI Dev & QA Agents → Feature Branch & PR**
+
+https://youtu.be/cq39PrZhbOk
 
 ## Architecture overview
 
